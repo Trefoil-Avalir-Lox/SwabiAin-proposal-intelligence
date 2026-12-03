@@ -18,12 +18,13 @@ In the hackathon scenario you work for a fictional IT supplier, **Cumulus Cloud 
 |---|---|---|
 | [`challenge/`](challenge/README.md) | The hackathon task: scenario, rules, the five tasks, what to hand in, and the example RfP from Ferrostahl | [`challenge/README.md`](challenge/README.md) |
 | [`bundles/`](bundles/README.md) | The nine knowledge bundles (two accounts, seven portfolios), how a bundle is built, sensitivity levels | [`bundles/README.md`](bundles/README.md) |
+| [`solution/`](solution/) | Your team's complete solution and everything you hand in: source code and configuration, a README that says how to start it, the `evidence/` folder, access policy and log, the T5 outputs and your final presentation | "What to hand in" in [`challenge/README.md`](challenge/README.md) |
 
-Start with the task in `challenge/`, then look at the bundles.
+Start with the task in `challenge/`, then look at the bundles. Put everything you build and hand in into `solution/`.
 
 ## About this repository
 
-The bundle folders `bundles/account` and `bundles/portfolio` are a mirrored copy; the maintained originals live elsewhere. `challenge/README.md` and `challenge/ferrostahl-rfp.md` are copies of the task description and the example RfP. Changes made to any of these here will be overwritten on the next sync. This README and `bundles/README.md` are maintained in this repository.
+The bundle folders `bundles/account` and `bundles/portfolio` are a mirrored copy; the maintained originals live elsewhere. `challenge/README.md` and `challenge/ferrostahl-rfp.md` are copies of the task description and the example RfP. Changes made to any of these here will be overwritten on the next sync. This README and `bundles/README.md` are maintained in this repository. The sync does not touch `solution/`.
 
 ---
 
