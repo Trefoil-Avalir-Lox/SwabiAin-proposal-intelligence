@@ -1,19 +1,60 @@
 """Decide access using a trusted persona ID and indexed concept metadata."""
 
 from collections.abc import Mapping
-from pathlib import Path
+from dataclasses import dataclass
+from threading import Lock
 
 import yaml
 
+from . import redact as _redact
+from .config import CONFIG_DIR
 
-_POLICY_PATH = Path(__file__).resolve().parents[2] / "config" / "policy.yaml"
-with _POLICY_PATH.open(encoding="utf-8") as policy_file:
-    _POLICY = yaml.safe_load(policy_file)
-
-PERSONAS = {persona["id"]: persona for persona in _POLICY["personas"]}
-_RULES = _POLICY["rules"]
+_POLICY_PATH = CONFIG_DIR / "policy.yaml"
 _LEVELS = {"public", "internal", "confidential"}
 _BUNDLE_SCOPES = {"account", "own_account", "other_account", "portfolio"}
+
+
+@dataclass(frozen=True)
+class _Policy:
+    signature: str
+    personas: dict[str, dict]
+    rules: list[dict]
+
+
+_snapshot = _Policy("", {}, [])
+_snapshot_lock = Lock()
+
+
+def _refresh_policy() -> _Policy:
+    global _snapshot
+    with _snapshot_lock:
+        try:
+            file_stat = _POLICY_PATH.stat()
+            stamp = f"{file_stat.st_mtime_ns}:{file_stat.st_size}"
+            if stamp != _snapshot.signature:
+                data = yaml.safe_load(_POLICY_PATH.read_text(encoding="utf-8")) or {}
+                personas = {persona["id"]: persona for persona in data.get("personas", [])}
+                _snapshot = _Policy(stamp, personas, data.get("rules", []))
+        except FileNotFoundError:
+            _snapshot = _Policy("missing", {}, [])
+        return _snapshot
+
+
+_refresh_policy()
+
+
+def signature() -> str:
+    """Refresh the loaded policy and identify it for the visibility cache."""
+    return _refresh_policy().signature
+
+
+def list_personas() -> list[dict]:
+    return [persona.copy() for persona in _refresh_policy().personas.values()]
+
+
+def get_persona(persona_id: str | None) -> dict | None:
+    persona = _refresh_policy().personas.get(persona_id) if persona_id else None
+    return persona.copy() if persona is not None else None
 
 
 def _canonical_id(value: object) -> str | None:
@@ -35,13 +76,14 @@ def _matches_path(concept_id: str, pattern: str) -> bool:
     return concept_id == pattern
 
 
-def can_read(persona: str, concept: Mapping[str, object]) -> tuple[bool, str]:
+def can_read(persona: str | None, concept: Mapping[str, object]) -> tuple[bool, str]:
     """Return a rule ID or stable denial reason without performing I/O.
 
     Pass the registered persona ID and canonical metadata from the index.
     Resolve aliases to their target concept before calling this function.
     """
-    identity = PERSONAS.get(persona)
+    policy = _snapshot
+    identity = policy.personas.get(persona) if persona is not None else None
     if identity is None:
         return False, "unknown_persona"
 
@@ -67,7 +109,7 @@ def can_read(persona: str, concept: Mapping[str, object]) -> tuple[bool, str]:
         scopes.add("own_account" if identity["team"] == account else "other_account")
 
     subject = {"persona": persona, "role": identity["role"], "team": identity["team"]}
-    for rule in _RULES:
+    for rule in policy.rules:
         selector = rule["bundle_match"]
         allowed_bundles = scopes if selector in _BUNDLE_SCOPES else {bundle}
         if selector not in allowed_bundles or level not in rule["levels"]:
@@ -86,3 +128,11 @@ def can_read(persona: str, concept: Mapping[str, object]) -> tuple[bool, str]:
         return True, rule["rule_id"]
 
     return False, "no_matching_rule"
+
+
+def visible(persona: dict | None, concept_meta: dict) -> tuple[bool, str]:
+    return can_read(persona.get("id") if persona else None, concept_meta)
+
+
+def redact(persona: dict | None, concept: dict) -> dict:
+    return _redact.redact(persona, concept, visible)

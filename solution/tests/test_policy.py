@@ -1,6 +1,6 @@
 import unittest
 
-from solution.server.pi_core.policy import can_read
+from server.pi_core.policy import can_read
 
 
 LEVELS = ("public", "internal", "confidential")
