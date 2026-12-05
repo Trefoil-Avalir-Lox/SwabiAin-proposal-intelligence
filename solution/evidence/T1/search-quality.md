@@ -1,4 +1,4 @@
-# T1 search quality (2026-12-05 14:23 UTC)
+# T1 search quality (2026-12-05 15:07 UTC)
 
 Persona `delphine` · 9 bundles · 592 concepts (index.md/log.md excluded). Latency = full `search` tool call (policy, selection, ranking, redacted snippets), 10 warm runs.
 
@@ -8,13 +8,13 @@ Persona `delphine` · 9 bundles · 592 concepts (index.md/log.md excluded). Late
 
 | Query | median ms | max ms |
 |---|---|---|
-| HANA cut-over fallback | 17.4 | 17.8 |
-| SEQ-Master | 9.3 | 9.4 |
-| outcome share | 12.1 | 12.4 |
-| 3C.RISEPath | 8.3 | 8.4 |
-| Who owns 3C.RISEPath? | 13.2 | 13.3 |
-| 24/7 operations SLA | 15.0 | 15.1 |
-| fixed price deal desk approval | 17.3 | 26.8 |
+| HANA cut-over fallback | 19.2 | 20.5 |
+| SEQ-Master | 9.8 | 10.3 |
+| outcome share | 12.5 | 13.1 |
+| 3C.RISEPath | 8.6 | 9.3 |
+| Who owns 3C.RISEPath? | 13.7 | 13.9 |
+| 24/7 operations SLA | 15.5 | 15.9 |
+| fixed price deal desk approval | 17.8 | 27.2 |
 
 ### `HANA cut-over fallback`
 
@@ -94,12 +94,12 @@ Selection: `portfolio/cloud`, `portfolio/ai`, `portfolio/robotics`, `portfolio/s
 
 | Query | median ms | max ms |
 |---|---|---|
-| fixed price milestones | 13.1 | 13.5 |
-| 24/7 SAP operations | 13.9 | 14.1 |
-| regression test automation | 13.6 | 13.6 |
-| knowledge transfer | 9.5 | 9.6 |
-| outcome-based pricing | 15.8 | 15.9 |
-| HANA migration reference | 12.8 | 12.8 |
+| fixed price milestones | 13.6 | 14.6 |
+| 24/7 SAP operations | 14.5 | 14.8 |
+| regression test automation | 14.2 | 14.5 |
+| knowledge transfer | 9.9 | 10.8 |
+| outcome-based pricing | 16.3 | 16.7 |
+| HANA migration reference | 13.4 | 13.8 |
 
 ### `fixed price milestones`
 

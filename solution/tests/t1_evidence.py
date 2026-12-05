@@ -1,25 +1,31 @@
 """Writes evidence/T1/search-quality.md: query -> top 5 + latency, against the live index.
 
 Two runs: (1) all registered bundles selected, (2) "Portfolio-only": every bundle with
-group == portfolio in bundles.yaml selected, no accounts. The persona's saved selection is
-restored afterwards. Hand-written observations in evidence/T1/portfolio-only-notes.md are
+group == portfolio in bundles.yaml selected, no accounts.
+
+Isolation: the script points PI_DB at a throwaway database in a temp folder and indexes the
+bundles there. Selections it sets and the access-log entries of its searches never touch the
+live database used by the UI and the MCP server. Hand-written observations in evidence/T1/portfolio-only-notes.md are
 included verbatim (the script never writes that file).
 
 Usage: cd solution && .venv/bin/python tests/t1_evidence.py [persona] [query ...]
 """
+import os
+import shutil
 import statistics
 import sys
+import tempfile
 import time
-from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 SOLUTION = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOLUTION))
+_EVIDENCE_DIR = Path(tempfile.mkdtemp(prefix="pi-evidence-"))
+os.environ["PI_DB"] = str(_EVIDENCE_DIR / "evidence.db")  # before any DB access
 
 from server.pi_core import indexer, policy, service, state  # noqa: E402
 from server.pi_core.config import load_bundles  # noqa: E402
-from server.pi_core.db import connect  # noqa: E402
 
 DEFAULT_QUERIES = ["HANA cut-over fallback", "SEQ-Master", "outcome share", "3C.RISEPath",
                    "Who owns 3C.RISEPath?", "24/7 operations SLA", "fixed price deal desk approval"]
@@ -29,48 +35,31 @@ OUT_DIR = SOLUTION / "evidence" / "T1"
 NOTES = OUT_DIR / "portfolio-only-notes.md"
 
 
-@contextmanager
-def temporary_selection(persona: str, bundles: list[str]):
-    """Set a selection for the run and restore the exact previous state (incl. 'never set')."""
-    conn = connect()
-    had_meta = conn.execute("SELECT 1 FROM selection_meta WHERE persona=?", (persona,)).fetchone()
-    previous = [r[0] for r in conn.execute("SELECT bundle FROM selection WHERE persona=?", (persona,))]
-    state.set_selection(persona, bundles)
-    try:
-        yield
-    finally:
-        if had_meta:
-            state.set_selection(persona, [b for b in previous if b in {x.id for x in load_bundles()}])
-        else:
-            conn.execute("DELETE FROM selection WHERE persona=?", (persona,))
-            conn.execute("DELETE FROM selection_meta WHERE persona=?", (persona,))
-
-
 def run(persona: str, queries: list[str], bundles: list[str]) -> tuple[list[str], list[str]]:
     summary = ["| Query | median ms | max ms |", "|---|---|---|"]
     details: list[str] = []
-    with temporary_selection(persona, bundles):
-        for q in queries:
-            service.search(persona, q)  # warm-up
-            times = []
-            for _ in range(10):
-                t0 = time.perf_counter()
-                r = service.search(persona, q)
-                times.append((time.perf_counter() - t0) * 1000)
-            summary.append(f"| {q} | {statistics.median(times):.1f} | {max(times):.1f} |")
-            details += [f"### `{q}`", "", "| # | ref | title | sensitivity |", "|---|---|---|---|"]
-            for i, x in enumerate(r["results"][:5], 1):
-                details.append(f"| {i} | `{x['ref']}` | {x['title']} | {x['sensitivity']} |")
-            if not r["results"]:
-                details.append("| – | *no results* | | |")
-            details.append("")
+    state.set_selection(persona, bundles)  # isolated evidence DB only
+    for q in queries:
+        service.search(persona, q)  # warm-up
+        times = []
+        for _ in range(10):
+            t0 = time.perf_counter()
+            r = service.search(persona, q)
+            times.append((time.perf_counter() - t0) * 1000)
+        summary.append(f"| {q} | {statistics.median(times):.1f} | {max(times):.1f} |")
+        details += [f"### `{q}`", "", "| # | ref | title | sensitivity |", "|---|---|---|---|"]
+        for i, x in enumerate(r["results"][:5], 1):
+            details.append(f"| {i} | `{x['ref']}` | {x['title']} | {x['sensitivity']} |")
+        if not r["results"]:
+            details.append("| – | *no results* | | |")
+        details.append("")
     return summary, details
 
 
 def main():
     persona = sys.argv[1] if len(sys.argv) > 1 else policy.list_personas()[0]["id"]
     queries = sys.argv[2:] or DEFAULT_QUERIES
-    stats = indexer.reindex()
+    stats = indexer.reindex(force=True)
     registry = load_bundles()
     all_ids = [b.id for b in registry]
     portfolio_ids = [b.id for b in registry if b.group == "portfolio"]
@@ -98,4 +87,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        shutil.rmtree(_EVIDENCE_DIR, ignore_errors=True)
