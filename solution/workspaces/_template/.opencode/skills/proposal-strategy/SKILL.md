@@ -62,6 +62,7 @@ Dann suche für jede Anforderung im Account-Bundle:
 - `people/` – Ansprechpartner
 
 Zitiere jeden Fund als `bundle:konzept-id (sensitivity)`.
+Nutze `get_links(bundle, id)`, um verlinkte Konzepte zu verfolgen (z. B. risks → decisions → systems).
 Sage explizit, wenn zu einer Anforderung kein Account-Kontext gefunden wurde.
 
 ### Agent B – Portfolio-Items (Schritt 4)
