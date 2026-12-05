@@ -1,0 +1,51 @@
+personas:
+  - id: delphine
+    name: Delphine Achterberg
+    role: bid_manager
+    team: ferrostahl
+    workspace: delphine
+  - id: teodoro
+    name: Teodoro Landvik
+    role: bid_manager
+    team: alutech
+    workspace: teodoro
+  - id: claudia
+    name: Claudia Mertens
+    role: portfolio_lead
+    team: sap
+    workspace: claudia
+  - id: newhire
+    name: Neue Mitarbeitende
+    role: new_employee
+    team: null
+    workspace: newhire
+
+# Rules grant access in order. With no matching grant, access is denied.
+# An omitted subject matches every registered persona.
+# A path ending in / matches a directory. Other paths match a single concept ID.
+rules:
+  - rule_id: portfolio
+    bundle_match: portfolio
+    levels: [public, internal, confidential]
+  - rule_id: own-account
+    subject: {role: bid_manager}
+    bundle_match: own_account
+    levels: [public, internal, confidential]
+  - rule_id: other-account-public
+    subject: {role: bid_manager}
+    bundle_match: other_account
+    levels: [public]
+  - rule_id: other-account-glossary
+    subject: {role: bid_manager}
+    bundle_match: other_account
+    levels: [internal]
+    include_paths: [glossary/]
+  - rule_id: portfolio-lead-account
+    subject: {role: portfolio_lead}
+    bundle_match: account
+    levels: [public, internal]
+    exclude_paths: [people/]
+  - rule_id: new-employee-account
+    subject: {role: new_employee}
+    bundle_match: account
+    levels: [public]
