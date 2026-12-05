@@ -21,7 +21,7 @@ from .db import connect, get_kv, set_kv
 
 _lock = threading.Lock()
 _last_check = 0.0
-_INDEX_FORMAT = 2
+_INDEX_FORMAT = 3
 
 
 def _interval() -> float:
@@ -125,7 +125,16 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
 
     def resolve_link(src_id: str, resource: str) -> str | None:
         target = md.resolve_target(src_id, resource)
-        return resolve(target[1]) if target else None
+        if not target:
+            return None
+        kind, path = target
+        if kind == "folder":
+            # Extensionless links (`../people/jane`) may name a concept; explicit folder
+            # links (`people/`, `people/index.md`) never do.
+            plain = resource.strip().split("#", 1)[0].split("?", 1)[0]
+            if not path or plain.endswith("/") or plain.lower().endswith(".md"):
+                return None
+        return resolve(path)
 
     titles = {c.id: str(c.fm.get("title") or c.id) for c in concepts}
     sens = {c.id: str(c.fm.get("sensitivity") or "confidential").lower() for c in concepts}
@@ -157,8 +166,12 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
                 key, res, label = None, str(s), None
             dst = None
             if res and not md.SCHEME_RE.match(str(res)):
-                resource = str(res)
-                dst = resolve_link(c.id, resource) or resolve_link("", resource)
+                resource = str(res).strip()
+                # Sources are bundle-root paths unless explicitly relative.
+                if resource.startswith(("./", "../")):
+                    dst = resolve_link(c.id, resource)
+                else:
+                    dst = resolve_link("", "/" + resource.lstrip("/"))
             if dst is None and label:
                 dst = title_to_id.get(str(label).strip().lower())
             if key:
@@ -169,7 +182,9 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
         for m in md.FOOTNOTE_DEF_RE.finditer(c.body):
             key, label = m.group(1), m.group(2).strip()
             link = md.LINK_RE.search(m.group(0))
-            dst = src_ids.get(key) or title_to_id.get(label.lower()) or resolve(md.norm_ref(key))
+            # A footnote key alone never names a concept: only a matching source,
+            # title, or explicit link does.
+            dst = src_ids.get(key) or title_to_id.get(label.lower())
             if dst is None and link:
                 dst = resolve_link(c.id, link.group(2))
             ref_rows.append((b.id, c.id, "footnote", key, dst, label))

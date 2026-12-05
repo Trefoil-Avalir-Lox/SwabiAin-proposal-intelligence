@@ -19,6 +19,7 @@ from . import indexer, md, policy, state
 from . import search as fts
 from .config import Bundle, bundles_yaml, db_path, load_bundles
 from .db import connect, get_kv
+from .log import deferred as deferred_log
 from .log import log_access, read_log
 
 NOT_FOUND = {"error": "not_found", "detail": "No such concept in your selected bundles."}
@@ -35,13 +36,16 @@ def _consistent_index(fn):
     def run(*args, **kwargs):
         indexer.ensure_fresh()
         conn = connect()
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            result = fn(*args, **kwargs)
-            conn.commit()
-        except BaseException:
-            conn.rollback()
-            raise
+        # A deferred read snapshot keeps the call consistent without taking the write
+        # lock; audit rows are written after the snapshot ends.
+        with deferred_log():
+            conn.execute("BEGIN")
+            try:
+                result = fn(*args, **kwargs)
+                conn.commit()
+            except BaseException:
+                conn.rollback()
+                raise
         return result
     return run
 
