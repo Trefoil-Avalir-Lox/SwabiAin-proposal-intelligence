@@ -13,20 +13,36 @@ Add a bundle without code: entry in `config/bundles.yaml` (or
 `python -m server.cli add-bundle --id portfolio/x --path portfolio/x --group portfolio`).
 Changes to bundle files or the registry are picked up automatically on the next call (mtime check, ≤ 1 s).
 
-## REST (for the UI): contract PLAN §3.1
+## REST for the UI
 ```bash
-.venv/bin/uvicorn server.api:app --port 8000
+.venv/bin/uvicorn server.api:app --host 127.0.0.1 --port 8000
 curl 'localhost:8000/api/bundles?persona=delphine'
 ```
 Also available: `GET /api/selection?persona=` (current selection).
+`POST /api/reindex?persona=<id>` rebuilds the index and reports visible concept
+counts for that persona.
+The UI simulates login through the `persona` parameter. Local processes on the
+demo host can reach REST. The OpenCode workspace blocks shell and web tools.
 
-## MCP (for OpenCode), stdio, persona from `PI_WORKSPACE` only
-`opencode.json` entry (absolute paths):
-```json
-"mcp": { "pi": { "type": "local", "enabled": true,
-  "command": ["/ABS/solution/.venv/bin/python", "/ABS/solution/server/mcp_server.py"],
-  "environment": { "PI_WORKSPACE": "delphine" } } }
+## MCP for OpenCode 2.2.7
+
+Use the solution's Python environment to generate a workspace. Put the RfP in
+that workspace's `input/` folder. Start OpenCode with the same command and
+`--launch`. Set `OPENROUTER_API_KEY` in the operator's environment and choose
+an OpenRouter model in the session.
+
+```powershell
+# From solution/ on Windows
+.\.venv\Scripts\python.exe -m server.cli make-workspace delphine
+.\.venv\Scripts\python.exe -m server.cli make-workspace delphine --launch
 ```
+On macOS and Linux, use `.venv/bin/python`. The launcher gives each persona
+its own OpenCode config and session store and starts a standalone instance.
+The MCP subprocess requires a registered `PI_WORKSPACE` and uses the same
+SQLite index as REST. The agent can read `input/` and write `output/` within
+its workspace. The launcher installs the `bid-builder` skill when it is
+present in the template. Use a fresh workspace for each demo persona.
+
 Tools: `search(query, limit=8, bundles?)`, `open_concept(bundle, id)`, `get_links(bundle, id)`,
 `get_bundle_index(bundle, folder?)`, `list_bundles()`, `suggest_bundles(topic)`,
 `select_bundles(bundles, mode=add|remove|replace)`.
@@ -39,6 +55,17 @@ the same `not_found` as non-existent ones.
 `concept_meta = {bundle, id, title, sensitivity, type, group, account}`.
 The concept passed to `redact` carries `link_map`, `refs` (sources/footnotes → target id) and
 `target_meta` (see `redact.py`). Personas and rules are loaded from `config/policy.yaml`.
+Search and suggestions build their FTS5 corpus from visible, structurally
+redacted content. A reference label linked to a hidden concept is removed along
+with its target. The filter relies on bundle sensitivity for ordinary prose.
+
+## Access log
+
+`GET /api/log?persona=delphine&format=json` returns the selected persona's
+activity. Use `format=csv` for the same fields as a download. The export
+omits raw queries, redaction events, and restricted concept identifiers.
+The backend keeps detailed decisions, queries, and redaction records in the
+SQLite `access_log` table for local audit.
 
 ## Tests / evidence
 ```bash

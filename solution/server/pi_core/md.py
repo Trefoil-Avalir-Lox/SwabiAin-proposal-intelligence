@@ -12,7 +12,11 @@ RESERVED = {"index.md", "log.md"}
 FM_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 # [text](target "optional title") ; images (![..](..)) are excluded by the lookbehind
 LINK_RE = re.compile(r"(?<!!)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^\"']*[\"'])?\s*\)")
-FOOTNOTE_DEF_RE = re.compile(r"^\[\^([^\]]+)\]:[ \t]*(.*)$", re.M)
+FOOTNOTE_DEF_RE = re.compile(
+    r"^[ \t]{0,3}\[\^([^\]\n]+)\]:[ \t]*([^\n]*)"
+    r"(?:(?:\n[ \t]*(?=\n))*\n(?: {4}|\t)[^\n]*)*",
+    re.M,
+)
 FOOTNOTE_REF_RE = re.compile(r"\[\^([^\]]+)\](?!:)")
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 

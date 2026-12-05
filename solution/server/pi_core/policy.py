@@ -134,5 +134,5 @@ def visible(persona: dict | None, concept_meta: dict) -> tuple[bool, str]:
     return can_read(persona.get("id") if persona else None, concept_meta)
 
 
-def redact(persona: dict | None, concept: dict) -> dict:
-    return _redact.redact(persona, concept, visible)
+def redact(persona: dict | None, concept: dict, visible_fn=visible) -> dict:
+    return _redact.redact(persona, concept, visible_fn)

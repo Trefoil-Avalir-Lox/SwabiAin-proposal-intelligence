@@ -14,8 +14,8 @@ TOOLS = {"search", "open_concept", "get_links", "get_bundle_index", "list_bundle
 
 
 def _payload(res):
-    if getattr(res, "structuredContent", None):
-        sc = res.structuredContent
+    sc = res.structured_content
+    if sc is not None:
         return sc.get("result", sc) if isinstance(sc, dict) and set(sc) == {"result"} else sc
     return json.loads(res.content[0].text)
 

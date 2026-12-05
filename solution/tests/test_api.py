@@ -92,14 +92,20 @@ def test_errors_use_error_format(indexed):
 
 
 def test_reindex_health_log(indexed, roles):
-    r = c.post("/api/reindex").json()
-    assert r["bundles"] >= 9 and r["concepts"] > 500 and "ms" in r
+    assert c.post("/api/reindex").status_code == 422
+    persona = {"persona": roles["foreign"]}
+    r = c.post("/api/reindex", params=persona).json()
+    cards = c.get("/api/bundles", params=persona).json()
+    assert r["bundles"] == len(cards) >= 9 and "ms" in r
+    assert r["concepts"] == sum(card["size_visible"] for card in cards) < indexed["concepts"]
     h = c.get("/api/health").json()
     assert h["ok"] and h["index_age"] is not None
     c.get("/api/bundles", params={"persona": roles["own"]})
     rows = c.get("/api/log", params={"persona": roles["own"]}).json()
     assert rows and {"ts", "persona", "tool", "decision", "reason"} <= set(rows[0])
-    csv = c.get("/api/log", params={"format": "csv"})
+    assert c.get("/api/log").status_code == 422
+    assert c.get("/api/log", params={"persona": "nobody"}).status_code == 404
+    csv = c.get("/api/log", params={"persona": roles["own"], "format": "csv"})
     assert csv.status_code == 200 and csv.text.startswith("ts,persona,tool")
 
 

@@ -1,8 +1,6 @@
 """MCP facade (stdio) for OpenCode.
 
-The persona is taken ONLY from the environment (PI_WORKSPACE=<persona>), never from tool
-arguments or chat. Fallback: the name of the workspace folder the server was started in,
-if that folder lives under solution/workspaces/.
+The persona is taken from PI_WORKSPACE and must be registered before the server starts.
 
 Run:  PI_WORKSPACE=delphine /abs/path/solution/.venv/bin/python /abs/path/solution/server/mcp_server.py
 """
@@ -20,18 +18,11 @@ try:  # mcp >= 2
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP  # noqa: E402
 
-from server.pi_core import service  # noqa: E402
-from server.pi_core.config import WORKSPACES_DIR  # noqa: E402
+from server.pi_core import policy, service  # noqa: E402
 
 
 def _persona() -> str | None:
-    p = os.environ.get("PI_WORKSPACE", "").strip()
-    if p:
-        return p
-    cwd = Path.cwd().resolve()
-    if cwd.parent == WORKSPACES_DIR.resolve() and not cwd.name.startswith("_"):
-        return cwd.name
-    return None
+    return os.environ.get("PI_WORKSPACE", "").strip() or None
 
 
 mcp = FastMCP(
@@ -100,6 +91,8 @@ def select_bundles(bundles: list[str], mode: str = "add") -> dict:
 
 
 def main() -> None:
+    if policy.get_persona(_persona()) is None:
+        sys.exit("Set PI_WORKSPACE to a registered persona before starting MCP.")
     mcp.run()
 
 

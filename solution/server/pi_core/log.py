@@ -1,4 +1,4 @@
-"""Access log — minimal version by P1 (P3 may extend: export formats, reasons)."""
+"""Store raw access decisions in SQLite and export persona-level activity."""
 from __future__ import annotations
 
 import csv
@@ -19,20 +19,24 @@ def log_access(persona: str | None, tool: str, query: str | None = None, bundle:
     )
 
 
-def read_log(persona: str | None = None, limit: int = 1000) -> list[dict]:
-    sql = "SELECT * FROM access_log"
-    args: list = []
-    if persona:
-        sql += " WHERE persona=?"
-        args.append(persona)
-    sql += " ORDER BY seq DESC LIMIT ?"
-    args.append(limit)
-    return [{k: r[k] for k in FIELDS} for r in connect().execute(sql, args)]
+def read_log(persona: str, limit: int) -> list[dict]:
+    rows = connect().execute(
+        "SELECT * FROM access_log WHERE persona=? AND COALESCE(reason, '') NOT GLOB 'redacted_link*' "
+        "ORDER BY seq DESC LIMIT ?",
+        (persona, limit),
+    )
+    return [{k: r[k] for k in FIELDS} for r in rows]
 
 
 def to_csv(rows: list[dict]) -> str:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=FIELDS)
     w.writeheader()
-    w.writerows(rows)
+    # Spreadsheet applications can interpret text as a formula even in a quoted cell.
+    for row in rows:
+        w.writerow({
+            key: "'" + value if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r", "\n"))
+            else value
+            for key, value in row.items()
+        })
     return buf.getvalue()

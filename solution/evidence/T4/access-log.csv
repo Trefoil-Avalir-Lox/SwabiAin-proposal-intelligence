@@ -1,0 +1,3 @@
+ts,persona,tool,query,bundle,concept_id,decision,reason
+2026-12-05T14:57:05.312+00:00,teodoro,open_concept,,account/ferrostahl,,denied,denied
+2026-12-05T14:57:05.302+00:00,teodoro,open_concept,,account/ferrostahl,profile/company-profile,allowed,policy:other-account-public

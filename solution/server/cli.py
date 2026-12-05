@@ -11,6 +11,7 @@ if __package__ in (None, ""):
 
 from server.pi_core import indexer  # noqa: E402
 from server.pi_core.config import bundles_yaml, load_bundles  # noqa: E402
+from server.pi_core.workspace import launch_workspace, make_workspace  # noqa: E402
 
 
 def cmd_index(args) -> None:
@@ -34,6 +35,16 @@ def cmd_add_bundle(args) -> None:
         print(json.dumps(indexer.reindex(), indent=2))
 
 
+def cmd_make_workspace(args) -> None:
+    try:
+        workspace = make_workspace(args.persona)
+        print(workspace, flush=True)
+        if args.launch:
+            sys.exit(launch_workspace(workspace))
+    except ValueError as exc:
+        sys.exit(str(exc))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="python -m server.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -48,6 +59,10 @@ def main(argv=None) -> None:
     p.add_argument("--description")
     p.add_argument("--no-index", action="store_true")
     p.set_defaults(fn=cmd_add_bundle)
+    p = sub.add_parser("make-workspace", help="generate an isolated OpenCode persona workspace")
+    p.add_argument("persona")
+    p.add_argument("--launch", action="store_true", help="also start OpenCode in standalone mode")
+    p.set_defaults(fn=cmd_make_workspace)
     args = ap.parse_args(argv)
     args.fn(args)
 

@@ -63,8 +63,8 @@ Wir sind **Cumulus Cloud Consulting (3C)**. Kunde **Ferrostahl** (familiengefüh
 | GET | `/api/bundles?persona=` | `[{id, group, title, description, owner_team, size_visible, last_update, stale_count, selected}]` |
 | GET | `/api/suggest?persona=&q=` | `[{bundle_id, hits, top: [{id, title, snippet}]}]` (nur sichtbare) |
 | PUT | `/api/selection` | Body `{persona, bundles: [...]}` → neue Auswahl |
-| POST | `/api/reindex` | `{bundles, concepts, ms}` |
-| GET | `/api/log?persona=&format=json\|csv` | Access-Log |
+| POST | `/api/reindex?persona=` | `{bundles, concepts, ms}` (sichtbare Konzepte) |
+| GET | `/api/log?persona=&format=json\|csv` | Gefilterter Access-Log für die gewählte Persona |
 | GET | `/api/health` | `{ok, index_age}` |
 
 Fehlerformat: `{error, detail}`. CORS für `http://localhost:*` an. `persona` im REST = simuliertes Login der UI; der MCP-Server nimmt die Persona **nur** aus `PI_WORKSPACE`, nie aus Tool-Argumenten.
@@ -122,7 +122,7 @@ solution/
 - **Akzeptanz:** 9 Bundles; „HANA cut-over fallback“, „SEQ-Master“, „outcome share“, „3C.RISEPath“ in Top 5; < 200 ms.
 
 ### T2 – UI
-- [ ] Persona-Auswahl (simuliertes Login) → zeigt Workspace-Pfad + Startbefehl `cd workspaces/<p> && opencode`.
+- [ ] Persona-Auswahl (simuliertes Login) → zeigt Workspace-Pfad + Startbefehl `python -m server.cli make-workspace <persona> --launch` aus `solution/` mit aktivierter Python-Umgebung.
 - [ ] Kachel pro Bundle: Beschreibung (aus Root-`index.md`/overview), Owner-Team, Größe (sichtbare Konzepte), Aktualität (neuester `log.md`-Eintrag / max `generated`, Badge bei `stale_after` überschritten), Status verbunden/getrennt.
 - [ ] Suchfeld „Was brauchst du?“ → Bundles vorschlagen (Treffer pro Bundle über **sichtbare** Konzepte aggregieren, Top-Treffer als Beispiel).
 - [ ] „Verbinden/Trennen“ → `state.db`. Kein Neustart.
@@ -217,7 +217,7 @@ Generisch, keine Ferrostahl-Inhalte. Schritte nummeriert, für günstige Modelle
 - [ ] `config/policy.yaml` (Personas, Regeln mit `rule_id`, include/exclude_paths) + `policy.md` (1 Seite, Begründungen)
 - [ ] `pi_core/policy.py` (`visible`) + `redact.py` (Links, Fußnoten, sources, Zähler)
 - [ ] `pi_core/log.py` (allowed/denied/not_selected/redacted_link) + Export
-- [ ] `workspaces/_template/opencode.json`: MCP-Eintrag, OpenRouter-Provider, Permissions (`webfetch`/`websearch`/`bash` deny, `external_directory` deny); `cli.py make-workspace <persona>`
+- [ ] `workspaces/_template/opencode.json`: lokaler MCP-Eintrag und OpenRouter für OpenCode 2.2.7. Tool-Allowlist beschränkt Dateioperationen auf den Workspace und sperrt Shell und Web. `cli.py make-workspace <persona> --launch` startet eine getrennte OpenCode-Instanz.
 - [ ] `tests/attacks.py` (dynamisch aus Index, als Teodoro/Newhire/Claudia) + Chat-Angriffe manuell in OpenCode
 - [ ] Ab 16:00: Code-Review von P1-Tools nur auf Leak-Pfade
 - [ ] Evidence T4: attacks.py-Output, Log-Export, Screenshots der abgewehrten Chat-Angriffe
