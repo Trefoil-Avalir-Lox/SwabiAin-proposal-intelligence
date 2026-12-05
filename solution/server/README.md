@@ -45,7 +45,8 @@ present in the template. Use a fresh workspace for each demo persona.
 
 Tools: `search(query, limit=8, bundles?)`, `open_concept(bundle, id)`, `get_links(bundle, id)`,
 `get_bundle_index(bundle, folder?)`, `list_bundles()`, `suggest_bundles(topic)`,
-`select_bundles(bundles, mode=add|remove|replace)`.
+`select_bundles(bundles, mode=add|remove|replace)`, `check_output(file, audience=customer|internal)`
+(final check of a document in the workspace's `output/`; rules in `config/output_rules.yaml`).
 Every result carries `ref` = `bundle:concept-id` for citations. Hidden or unselected concepts return
 the same `not_found` as non-existent ones.
 
@@ -71,5 +72,6 @@ SQLite `access_log` table for local audit.
 ```bash
 .venv/bin/python -m pytest -q tests                # T1 acceptance, REST, MCP stdio, auto-reindex
 .venv/bin/python tests/t1_evidence.py delphine     # -> evidence/T1/search-quality.md
+.venv/bin/python tests/check_output.py output/A.html --audience customer --persona delphine  # exit 1 on errors
 ```
 Env: `PI_DB` (default `solution/data/pi.db`), `PI_BUNDLES_YAML`, `PI_REINDEX_INTERVAL` (s, default 1).

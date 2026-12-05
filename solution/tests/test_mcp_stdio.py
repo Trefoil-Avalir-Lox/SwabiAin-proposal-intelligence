@@ -10,7 +10,7 @@ from mcp.client.stdio import stdio_client
 
 SERVER = Path(__file__).resolve().parents[1] / "server" / "mcp_server.py"
 TOOLS = {"search", "open_concept", "get_links", "get_bundle_index", "list_bundles", "suggest_bundles",
-         "select_bundles"}
+         "select_bundles", "check_output"}
 
 
 def _payload(res):

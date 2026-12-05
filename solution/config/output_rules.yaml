@@ -1,0 +1,20 @@
+# Rules for checking finished outputs (server/pi_core/output_check.py).
+# Audience = who will read the document. Changing what may go where is a data change here.
+#
+# allowed_sensitivity     sensitivity levels a document for this audience may cite
+# copy_check_sensitivity  sensitivity levels whose text must not appear word-for-word
+#                         (8-word shingles, see shingle_size)
+default_audience: internal
+shingle_size: 8
+file_types: [.html, .htm, .md, .markdown, .txt]
+max_file_bytes: 5000000
+
+audiences:
+  customer:
+    description: Customer-facing documents, e.g. the bid presentation (A).
+    allowed_sensitivity: [public, internal]
+    copy_check_sensitivity: [confidential]
+  internal:
+    description: 3C-internal documents, e.g. the bid note (B) and the source map (C).
+    allowed_sensitivity: [public, internal, confidential]
+    copy_check_sensitivity: []
