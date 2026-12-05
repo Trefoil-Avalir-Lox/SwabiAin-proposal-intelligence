@@ -90,6 +90,22 @@ def select_bundles(bundles: list[str], mode: str = "add") -> dict:
     return service.select_bundles(_persona(), bundles, mode)
 
 
+@mcp.tool()
+def check_output(file: str, audience: str = "internal") -> dict:
+    """Final check of a finished document in output/, run before handing it over.
+
+    file: path inside output/, e.g. "A.html"; "" checks every file in output/.
+    audience: "customer" for anything the customer will read, "internal" for 3C-internal notes.
+    Checks that every bundle:concept-id citation exists, that a customer document cites only
+    sources allowed for customers, and that no passage is copied word-for-word from a source
+    the audience or you may not use. Returns ok plus errors with type, line, excerpt and ref.
+    Fix every error (replace the citation, rewrite the passage) and run it again until ok is true.
+    """
+    from server.pi_core import output_check
+
+    return output_check.check_workspace_output(_persona(), file, audience)
+
+
 def main() -> None:
     if policy.get_persona(_persona()) is None:
         sys.exit("Set PI_WORKSPACE to a registered persona before starting MCP.")
