@@ -13,12 +13,13 @@ import json
 import re
 import time
 from datetime import datetime, timezone
+from functools import wraps
 
 from . import indexer, md, policy, state
 from . import search as fts
 from .config import Bundle, bundles_yaml, db_path, load_bundles
-from .db import connect
-from .log import log_access
+from .db import connect, get_kv
+from .log import log_access, read_log
 
 NOT_FOUND = {"error": "not_found", "detail": "No such concept in your selected bundles."}
 
@@ -28,8 +29,25 @@ _meta_cache: dict = {"v": None, "rows": None}
 _vis_cache: dict = {}
 
 
+def _consistent_index(fn):
+    """Keep row IDs, policy checks, and output reads on the same index version."""
+    @wraps(fn)
+    def run(*args, **kwargs):
+        indexer.ensure_fresh()
+        conn = connect()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            result = fn(*args, **kwargs)
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
+        return result
+    return run
+
+
 def _metas(conn) -> dict[int, dict]:
-    v = (str(db_path()), indexer.index_version(conn), str(bundles_yaml()))
+    v = (str(db_path()), indexer.index_version(conn), str(bundles_yaml()), get_kv(conn, "registry_hash"))
     if _meta_cache["v"] != v:
         reg = {b.id: b for b in load_bundles()}
         rows = {}
@@ -58,7 +76,6 @@ def _visibility(conn, persona: dict | None) -> dict[int, tuple[bool, str]]:
 
 class Ctx:
     def __init__(self, persona_id: str | None):
-        indexer.ensure_fresh()
         self.conn = connect()
         self.persona_id = persona_id
         self.persona = policy.get_persona(persona_id)
@@ -74,9 +91,28 @@ class Ctx:
         scope = self.selection if bundles is None else (self.selection & bundles)
         return {cid for cid in self.visible_cids() if self.metas[cid]["bundle"] in scope}
 
-    def load_allowed(self, cids: set[int]) -> None:
+    def prepare_search(self, cids: set[int]) -> None:
+        # A selection change alters the search corpus and its scoring statistics.
+        signature = json.dumps([indexer.index_version(self.conn), policy.signature(), sorted(cids)])
+        cached = self.conn.execute("SELECT signature FROM temp.visible_fts_key").fetchone()
+        if cached and cached[0] == signature:
+            return
         self.conn.execute("DELETE FROM temp.allowed")
         self.conn.executemany("INSERT INTO temp.allowed(cid) VALUES(?)", [(c,) for c in cids])
+        rows = self.conn.execute(
+            "SELECT c.* FROM concepts c JOIN temp.allowed a ON a.cid = c.cid"
+        ).fetchall()
+        self.conn.execute("DELETE FROM temp.visible_fts")
+        self.conn.executemany(
+            "INSERT INTO temp.visible_fts(rowid,title,description,tags,body) VALUES(?,?,?,?,?)",
+            (
+                (r["cid"], r["title"], r["description"], r["tags"],
+                 md.plain_text(_redacted(self, r["bundle"], r["id"], r)["body"]))
+                for r in rows
+            ),
+        )
+        self.conn.execute("DELETE FROM temp.visible_fts_key")
+        self.conn.execute("INSERT INTO temp.visible_fts_key VALUES(?)", (signature,))
 
     def cid_of(self, bundle: str, cid: str) -> int | None:
         r = self.conn.execute("SELECT cid FROM concepts WHERE bundle=? AND id=?", (bundle, cid)).fetchone()
@@ -142,21 +178,34 @@ def _redacted(ctx: Ctx, bundle: str, concept_id: str, row=None) -> dict:
     conn = ctx.conn
     if row is None:
         row = conn.execute("SELECT * FROM concepts WHERE bundle=? AND id=?", (bundle, concept_id)).fetchone()
-    links = conn.execute("SELECT target, dst FROM links WHERE bundle=? AND src=?", (bundle, concept_id)).fetchall()
+    link_map = dict(conn.execute("SELECT target, dst FROM links WHERE bundle=? AND src=?", (bundle, concept_id)))
     refs = [dict(r) for r in conn.execute(
-        "SELECT kind, key, dst, label FROM refs WHERE bundle=? AND src=?", (bundle, concept_id))]
-    dsts = {l["dst"] for l in links} | {r["dst"] for r in refs if r["dst"]}
+        "SELECT kind, key, dst, label FROM refs WHERE bundle=? AND src=? ORDER BY rowid", (bundle, concept_id))]
+    dsts = set(link_map.values()) | {r["dst"] for r in refs if r["dst"]}
     target_meta = {}
     for d in dsts:
         cid = ctx.cid_of(bundle, d)
         if cid is not None:
-            target_meta[d] = ctx.metas[cid]
+            target_meta[d] = {**ctx.metas[cid], "cid": cid}
+    for link in md.LINK_RE.finditer(row["body"] or ""):
+        target = link.group(2)
+        if target in link_map:
+            continue
+        resolved = md.resolve_target(concept_id, target)
+        if not resolved:
+            continue
+        kind, path = resolved
+        if kind == "concept":
+            # Local concept references without a resolved index entry are withheld.
+            link_map[target] = path
+        elif not _folder_has_visible(ctx, bundle, path, ctx.visible_cids()):
+            link_map[target] = path + "/"
     concept = {
         "bundle": bundle, "id": concept_id, "title": row["title"], "body": row["body"],
         "frontmatter": json.loads(row["frontmatter_json"] or "{}"),
-        "link_map": {l["target"]: l["dst"] for l in links}, "refs": refs, "target_meta": target_meta,
+        "link_map": link_map, "refs": refs, "target_meta": target_meta,
     }
-    return policy.redact(ctx.persona, concept)
+    return policy.redact(ctx.persona, concept, lambda _, meta: ctx.vis[meta["cid"]])
 
 
 def _log_redactions(ctx: Ctx, tool: str, bundle: str, red: dict) -> None:
@@ -167,6 +216,7 @@ def _log_redactions(ctx: Ctx, tool: str, bundle: str, red: dict) -> None:
 # ---------------------------------------------------------------- tools
 
 
+@_consistent_index
 def search(persona_id: str | None, query: str, limit: int = 8, bundles: list[str] | None = None) -> dict:
     t0 = time.perf_counter()
     ctx = Ctx(persona_id)
@@ -174,24 +224,27 @@ def search(persona_id: str | None, query: str, limit: int = 8, bundles: list[str
     scope = None
     if bundles:
         scope = {b for b in (ctx.resolve_bundle(x) for x in bundles) if b}
-    ctx.load_allowed(ctx.usable_cids(scope))
+    ctx.prepare_search(ctx.usable_cids(scope))
     rows = fts.fts_search(ctx.conn, query, limit)
     terms = fts.parse_terms(query)
     now = datetime.now(timezone.utc)
     results = []
     for r in rows:
         red = _redacted(ctx, r["bundle"], r["id"])
+        _log_redactions(ctx, "search", r["bundle"], red)
         snip = fts.snippet(md.plain_text(red["body"]), terms) or r["description"]
         results.append({
             "ref": _ref(r["bundle"], r["id"]), "bundle": r["bundle"], "id": r["id"], "title": r["title"],
             "type": r["type"], "sensitivity": r["sensitivity"], "stale": _is_stale(r["stale_after"], now),
             "score": round(-r["score"], 3), "snippet": snip,
         })
-    log_access(persona_id, "search", query=query, bundle=",".join(sorted(scope)) if scope else None,
-               concept_id=",".join(x["ref"] for x in results) or None,
-               decision="allowed" if ctx.persona else "denied",
-               reason=None if ctx.persona else "unknown_persona")
-    return {"query": query, "selected_bundles": sorted(ctx.selection), "results": results,
+        log_access(persona_id, "search", query=query, bundle=r["bundle"], concept_id=r["id"],
+                   reason=f"policy:{ctx.vis[r['cid']][1]}")
+    if not results:
+        log_access(persona_id, "search", query=query, bundle=",".join(sorted(scope)) if scope else None,
+                   decision="allowed" if ctx.persona else "denied",
+                   reason=None if ctx.persona else "unknown_persona")
+    return {"selected_bundles": sorted(ctx.selection), "results": results,
             "ms": round((time.perf_counter() - t0) * 1000, 1)}
 
 
@@ -208,6 +261,7 @@ def _split_ref(ctx: Ctx, bundle: str | None, concept_id: str) -> tuple[str | Non
     return b, concept_id
 
 
+@_consistent_index
 def open_concept(persona_id: str | None, bundle: str | None, concept_id: str) -> dict:
     ctx = Ctx(persona_id)
     b, ref = _split_ref(ctx, bundle, concept_id)
@@ -229,6 +283,7 @@ def open_concept(persona_id: str | None, bundle: str | None, concept_id: str) ->
     return out
 
 
+@_consistent_index
 def get_links(persona_id: str | None, bundle: str | None, concept_id: str) -> dict:
     ctx = Ctx(persona_id)
     b, ref = _split_ref(ctx, bundle, concept_id)
@@ -240,20 +295,18 @@ def get_links(persona_id: str | None, bundle: str | None, concept_id: str) -> di
         return dict(NOT_FOUND)
 
     def side(sql: str) -> list[dict]:
-        out, seen, hidden = [], set(), 0
+        out, seen = [], set()
         for r in ctx.conn.execute(sql, (b, canon)):
             other = r["other"]
             if other in seen:
                 continue
             seen.add(other)
             if not ctx.usable(b, other)[0]:
-                hidden += 1
+                log_access(persona_id, "get_links", bundle=b, concept_id=other,
+                           decision="denied", reason="redacted_link")
                 continue
             cid = ctx.cid_of(b, other)
             out.append({"ref": _ref(b, other), "id": other, "title": ctx.metas[cid]["title"], "text": r["text"]})
-        if hidden:
-            log_access(persona_id, "get_links", bundle=b, concept_id=canon, decision="denied",
-                       reason=f"redacted_link:{hidden}")
         return out
 
     outgoing = side("SELECT dst AS other, text FROM links WHERE bundle=? AND src=? ORDER BY rowid")
@@ -267,6 +320,7 @@ def _folder_has_visible(ctx: Ctx, bundle: str, folder: str, usable: set[int]) ->
     return any(ctx.metas[c]["bundle"] == bundle and ctx.metas[c]["id"].startswith(prefix) for c in usable)
 
 
+@_consistent_index
 def get_bundle_index(persona_id: str | None, bundle: str, folder: str = "") -> dict:
     ctx = Ctx(persona_id)
     b = ctx.resolve_bundle(bundle)
@@ -278,11 +332,15 @@ def get_bundle_index(persona_id: str | None, bundle: str, folder: str = "") -> d
     usable = ctx.usable_cids({b})
     root = ctx.registry[b].path
     idx = root / folder / "index.md" if folder else root / "index.md"
-    if ".." in folder.split("/") or not idx.is_file() or not _folder_has_visible(ctx, b, folder, usable):
+    if (
+        not idx.resolve().is_relative_to(root.resolve())
+        or not _folder_has_visible(ctx, b, folder, usable)
+        or not idx.is_file()
+    ):
         log_access(persona_id, "get_bundle_index", query=folder, bundle=b, decision="denied", reason="not_found")
         return {"error": "not_found", "detail": "No such folder index."}
     src_id = f"{folder}/index" if folder else "index"
-    lines, hidden = [], 0
+    lines, redacted = [], False
     section: list[str] = []
     pending_heading: list[str] = []
 
@@ -307,18 +365,18 @@ def get_bundle_index(persona_id: str | None, bundle: str, folder: str = "") -> d
             canon, _ = ctx.resolve_concept(b, path)
             cid = ctx.cid_of(b, canon) if canon else None
             if cid is None or cid not in usable:
-                hidden += 1
+                redacted = True
                 continue
             section.append(f"* [{item['title']}] `{_ref(b, canon)}` - {item['description']}".rstrip(" -"))
         else:
             if not _folder_has_visible(ctx, b, path, usable):
-                hidden += 1
+                redacted = True
                 continue
             section.append(f"* [{item['title']}] folder `{path}/` - {item['description']}".rstrip(" -"))
     flush()
-    if hidden:
+    if redacted:
         log_access(persona_id, "get_bundle_index", query=folder, bundle=b, decision="denied",
-                   reason=f"redacted_link:{hidden}")
+                   reason="redacted_link")
     log_access(persona_id, "get_bundle_index", query=folder, bundle=b, decision="allowed")
     return {"bundle": b, "folder": folder, "index": "\n".join(lines).strip()}
 
@@ -373,26 +431,29 @@ def _bundle_card(ctx: Ctx, b: Bundle, visible: set[int]) -> dict:
         "id": b.id, "group": b.group, "title": title or b.id, "description": desc or "",
         **_owner_team(ctx, b, mine),
         "size_visible": len(mine),
-        "last_update": (meta["log_latest"] if meta else None) or (gen_max[:10] if gen_max else None),
+        "last_update": (meta["log_latest"] if meta and len(mine) == meta["concept_count"] else None)
+        or (gen_max[:10] if gen_max else None),
         "last_generated": gen_max,
         "stale_count": stale,
         "selected": b.id in ctx.selection,
     }
 
 
+@_consistent_index
 def list_bundles(persona_id: str | None) -> list[dict]:
     ctx = Ctx(persona_id)
     visible = ctx.visible_cids()
-    cards = [_bundle_card(ctx, b, visible) for b in ctx.registry.values()]
+    cards = [_bundle_card(ctx, b, visible) for b in ctx.registry.values()] if ctx.persona else []
     log_access(persona_id, "list_bundles", decision="allowed" if ctx.persona else "denied",
                reason=None if ctx.persona else "unknown_persona")
     return cards
 
 
+@_consistent_index
 def suggest_bundles(persona_id: str | None, topic: str, top: int = 3) -> list[dict]:
     """Rank bundles for a topic by hits among *visible* concepts (selection ignored on purpose)."""
     ctx = Ctx(persona_id)
-    ctx.load_allowed(ctx.visible_cids())
+    ctx.prepare_search(ctx.visible_cids())
     rows = fts.fts_all(ctx.conn, topic)
     terms = fts.parse_terms(topic)
     groups: dict[str, dict] = {}
@@ -402,15 +463,47 @@ def suggest_bundles(persona_id: str | None, topic: str, top: int = 3) -> list[di
         if len(g["top"]) < top:
             g["score"] += -r["score"]
             red = _redacted(ctx, r["bundle"], r["id"])
+            _log_redactions(ctx, "suggest_bundles", r["bundle"], red)
             g["top"].append({"id": r["id"], "ref": _ref(r["bundle"], r["id"]), "title": r["title"],
                              "snippet": fts.snippet(md.plain_text(red["body"]), terms, 160)})
+            log_access(persona_id, "suggest_bundles", query=topic, bundle=r["bundle"], concept_id=r["id"],
+                       reason=f"policy:{ctx.vis[r['cid']][1]}")
     out = sorted(groups.values(), key=lambda g: (-g["score"], -g["hits"]))
     for g in out:
         g["score"] = round(g["score"], 3)
         g["selected"] = g["bundle_id"] in ctx.selection
-    log_access(persona_id, "suggest_bundles", query=topic,
-               concept_id=",".join(g["bundle_id"] for g in out) or None, decision="allowed")
+    if not out:
+        log_access(persona_id, "suggest_bundles", query=topic,
+                   decision="allowed" if ctx.persona else "denied",
+                   reason=None if ctx.persona else "unknown_persona")
     return out
+
+
+@_consistent_index
+def export_log(persona_id: str, limit: int) -> list[dict]:
+    """Expose the persona's activity without raw input or restricted concept identifiers."""
+    ctx = Ctx(persona_id)
+    if not ctx.persona:
+        return []
+    visible = {(ctx.metas[cid]["bundle"], ctx.metas[cid]["id"]) for cid in ctx.visible_cids()}
+    rows = []
+    for row in read_log(persona_id, limit):
+        bundles = [bundle for bundle in (row["bundle"] or "").split(",") if bundle in ctx.registry]
+        ids = []
+        if row["decision"] == "allowed":
+            for ref in (row["concept_id"] or "").split(","):
+                bundle, separator, concept_id = ref.partition(":")
+                if not separator:
+                    bundle, concept_id = (bundles[0] if len(bundles) == 1 else ""), ref
+                if (bundle, concept_id) in visible:
+                    ids.append(ref)
+        else:
+            row["reason"] = "denied"
+        row["query"] = None
+        row["bundle"] = ",".join(bundles) or None
+        row["concept_id"] = ",".join(ids) or None
+        rows.append(row)
+    return rows
 
 
 def select_bundles(persona_id: str | None, bundles: list[str], mode: str = "replace") -> dict:

@@ -21,6 +21,7 @@ from .db import connect, get_kv, set_kv
 
 _lock = threading.Lock()
 _last_check = 0.0
+_INDEX_FORMAT = 2
 
 
 def _interval() -> float:
@@ -58,7 +59,7 @@ def bundle_signature(b: Bundle) -> str:
             n += 1
             mx = max(mx, st.st_mtime_ns)
             size += st.st_size
-    return f"{b.path}|{n}|{mx}|{size}"
+    return f"{_INDEX_FORMAT}|{b.path}|{n}|{mx}|{size}"
 
 
 def _registry_hash() -> str:
@@ -122,6 +123,10 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
         low = ref_id.lower()
         return alias_map.get(low) or alias_map.get(md.slugify(low)) or (low if low in ids else None)
 
+    def resolve_link(src_id: str, resource: str) -> str | None:
+        target = md.resolve_target(src_id, resource)
+        return resolve(target[1]) if target else None
+
     titles = {c.id: str(c.fm.get("title") or c.id) for c in concepts}
     sens = {c.id: str(c.fm.get("sensitivity") or "confidential").lower() for c in concepts}
     title_to_id = {}
@@ -133,14 +138,11 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
         # --- links
         def _fts_link(m, c=c):
             text, target = m.group(1), m.group(2)
-            r = md.resolve_target(c.id, target)
-            if r and r[0] == "concept":
-                dst = resolve(r[1])
-                if dst:
-                    link_rows.append((b.id, c.id, dst, text, target))
-                    # don't make titles of confidential targets searchable via link text
-                    if sens.get(dst) == "confidential" and text.strip().lower() == titles[dst].strip().lower():
-                        return ""
+            dst = resolve_link(c.id, target)
+            if dst:
+                link_rows.append((b.id, c.id, dst, text, target))
+                if sens[dst] == "confidential" and text.strip().lower() == titles[dst].strip().lower():
+                    return ""
             return text
 
         fts_body = md.LINK_RE.sub(_fts_link, md.strip_footnote_defs(c.body))
@@ -154,10 +156,9 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
             else:
                 key, res, label = None, str(s), None
             dst = None
-            if res:
-                r = md.resolve_target("", "/" + str(res).lstrip("/")) if not md.SCHEME_RE.match(str(res)) else None
-                if r and r[0] == "concept":
-                    dst = resolve(r[1])
+            if res and not md.SCHEME_RE.match(str(res)):
+                resource = str(res)
+                dst = resolve_link(c.id, resource) or resolve_link("", resource)
             if dst is None and label:
                 dst = title_to_id.get(str(label).strip().lower())
             if key:
@@ -167,7 +168,10 @@ def index_bundle(conn: sqlite3.Connection, b: Bundle, signature: str | None = No
         # --- footnotes
         for m in md.FOOTNOTE_DEF_RE.finditer(c.body):
             key, label = m.group(1), m.group(2).strip()
-            dst = src_ids.get(key) or title_to_id.get(label.lower())
+            link = md.LINK_RE.search(m.group(0))
+            dst = src_ids.get(key) or title_to_id.get(label.lower()) or resolve(md.norm_ref(key))
+            if dst is None and link:
+                dst = resolve_link(c.id, link.group(2))
             ref_rows.append((b.id, c.id, "footnote", key, dst, label))
 
         fm = c.fm

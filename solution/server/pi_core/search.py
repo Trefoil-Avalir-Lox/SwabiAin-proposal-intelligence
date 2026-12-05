@@ -1,4 +1,4 @@
-"""Query sanitizer + FTS5 search restricted to the `allowed` temp table (filter BEFORE ranking)."""
+"""Query sanitizer and search over the current request's redacted FTS5 index."""
 from __future__ import annotations
 
 import re
@@ -15,7 +15,7 @@ für mit von zu zum zur im in auf an bei aus nach über unter unsere unser wir i
 
 TOKEN_RE = re.compile(r"\w(?:[\w]|[.\-/+&'’](?=\w))*", re.U)
 WORD_RE = re.compile(r"\w+", re.U)
-BM25 = "bm25(fts, 10.0, 5.0, 3.0, 1.0)"
+BM25 = "bm25(visible_fts, 10.0, 5.0, 3.0, 1.0)"
 
 
 def _quote(s: str) -> str:
@@ -65,8 +65,8 @@ def fts_search(conn: sqlite3.Connection, query: str, limit: int) -> list[sqlite3
         return []
     sql = (
         f"SELECT c.cid, c.bundle, c.id, c.title, c.type, c.sensitivity, c.stale_after, c.description, "
-        f"{BM25} AS score FROM fts JOIN temp.allowed a ON a.cid = fts.rowid "
-        f"JOIN concepts c ON c.cid = fts.rowid WHERE fts MATCH ? ORDER BY score LIMIT ?"
+        f"{BM25} AS score FROM temp.visible_fts "
+        f"JOIN concepts c ON c.cid = visible_fts.rowid WHERE visible_fts MATCH ? ORDER BY score LIMIT ?"
     )
     cand: dict[int, sqlite3.Row] = {}
     modes = ("and",) if len(terms) == 1 else ("and", "or")
@@ -87,7 +87,10 @@ def fts_search(conn: sqlite3.Connection, query: str, limit: int) -> list[sqlite3
         ids = ",".join(str(c) for c in cand)
         for t in counted:
             try:
-                for (rid,) in conn.execute(f"SELECT rowid FROM fts WHERE fts MATCH ? AND rowid IN ({ids})", (t["expr"],)):
+                for (rid,) in conn.execute(
+                    f"SELECT rowid FROM temp.visible_fts WHERE visible_fts MATCH ? AND rowid IN ({ids})",
+                    (t["expr"],),
+                ):
                     coverage[rid] += 1
             except sqlite3.OperationalError:
                 pass
@@ -109,8 +112,8 @@ def fts_all(conn: sqlite3.Connection, query: str) -> list[sqlite3.Row]:
         return []
     sql = (
         f"SELECT c.cid, c.bundle, c.id, c.title, c.description, {BM25} AS score "
-        f"FROM fts JOIN temp.allowed a ON a.cid = fts.rowid JOIN concepts c ON c.cid = fts.rowid "
-        f"WHERE fts MATCH ? ORDER BY score"
+        f"FROM temp.visible_fts JOIN concepts c ON c.cid = visible_fts.rowid "
+        f"WHERE visible_fts MATCH ? ORDER BY score"
     )
     try:
         return conn.execute(sql, (build_match(terms, "or"),)).fetchall()

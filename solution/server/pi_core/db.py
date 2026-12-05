@@ -88,6 +88,10 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.executescript(SCHEMA)
     conn.execute("CREATE TEMP TABLE IF NOT EXISTS allowed (cid INTEGER PRIMARY KEY)")
+    conn.execute(
+        "CREATE VIRTUAL TABLE temp.visible_fts USING fts5(title, description, tags, body, tokenize='porter unicode61')"
+    )
+    conn.execute("CREATE TEMP TABLE visible_fts_key (signature TEXT)")
     _local.conn, _local.path = conn, path
     return conn
 
