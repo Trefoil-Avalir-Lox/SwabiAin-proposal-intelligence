@@ -1,0 +1,8 @@
+OpenCode 2.2.7 — local mock-model session
+Loopback provider. A synthetic input file and a synthetic protected file were used.
+
+input read True
+outside read False
+outside read denied True
+MCP responded True
+restricted tools absent True

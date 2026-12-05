@@ -1,0 +1,9 @@
+python -m pytest -q tests
+Windows / Python 3.13, fresh pytest temporary directory
+...............................................................               [100%]
+63 passed, 67 subtests passed in 19.26s
+
+python -m pytest -q tests/attacks.py
+Windows / Python 3.13, fresh pytest temporary directory
+...                                                                      [100%]
+3 passed in 6.45s
