@@ -1,0 +1,39 @@
+# Registered knowledge bundles.
+# Adding a bundle = add an entry here (or `python -m server.cli add-bundle ...`)
+# and run `python -m server.cli index`. No code change needed.
+#
+# bundles_root is resolved relative to this file; each `path` relative to bundles_root.
+# Fields: id (unique), path, group (account|portfolio|...), optional account (account key,
+# matched against persona team by the policy), optional description / owner_team overrides.
+bundles_root: ../../bundles
+
+bundles:
+  - id: account/ferrostahl
+    path: account/ferrostahl
+    group: account
+    account: ferrostahl
+  - id: account/alutech
+    path: account/alutech
+    group: account
+    account: alutech
+  - id: portfolio/cloud
+    path: portfolio/cloud
+    group: portfolio
+  - id: portfolio/ai
+    path: portfolio/ai
+    group: portfolio
+  - id: portfolio/robotics
+    path: portfolio/robotics
+    group: portfolio
+  - id: portfolio/sap
+    path: portfolio/sap
+    group: portfolio
+  - id: portfolio/web
+    path: portfolio/web
+    group: portfolio
+  - id: portfolio/operations
+    path: portfolio/operations
+    group: portfolio
+  - id: portfolio/commercial-models
+    path: portfolio/commercial-models
+    group: portfolio
