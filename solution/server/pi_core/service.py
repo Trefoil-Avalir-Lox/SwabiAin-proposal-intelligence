@@ -348,7 +348,7 @@ def _owner_team(ctx: Ctx, b: Bundle, usable: set[int]) -> dict:
 def _bundle_card(ctx: Ctx, b: Bundle, visible: set[int]) -> dict:
     mine = {c for c in visible if ctx.metas[c]["bundle"] == b.id}
     meta = ctx.conn.execute("SELECT * FROM bundle_meta WHERE bundle=?", (b.id,)).fetchone()
-    title, desc = b.extra.get("title"), b.description
+    title, desc = b.title, b.description
     idx = b.path / "index.md"
     if (not title or not desc) and idx.is_file():
         for item in md.parse_index(idx.read_text(encoding="utf-8")):

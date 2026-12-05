@@ -16,7 +16,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from . import md
-from .config import BUNDLES_YAML, Bundle, load_bundles
+from .config import Bundle, bundles_yaml, load_bundles
 from .db import connect, get_kv, set_kv
 
 _lock = threading.Lock()
@@ -63,7 +63,7 @@ def bundle_signature(b: Bundle) -> str:
 
 def _registry_hash() -> str:
     try:
-        return hashlib.sha1(Path(BUNDLES_YAML).read_bytes()).hexdigest()
+        return hashlib.sha1(bundles_yaml().read_bytes()).hexdigest()
     except OSError:
         return ""
 

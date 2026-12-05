@@ -10,7 +10,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from server.pi_core import indexer  # noqa: E402
-from server.pi_core.config import BUNDLES_YAML, load_bundles  # noqa: E402
+from server.pi_core.config import bundles_yaml, load_bundles  # noqa: E402
 
 
 def cmd_index(args) -> None:
@@ -26,8 +26,8 @@ def cmd_add_bundle(args) -> None:
         lines.append(f"    account: {args.account}")
     if args.description:
         lines.append(f"    description: {json.dumps(args.description)}")
-    text = Path(BUNDLES_YAML).read_text(encoding="utf-8")
-    Path(BUNDLES_YAML).write_text(text.rstrip("\n") + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    text = bundles_yaml().read_text(encoding="utf-8")
+    bundles_yaml().write_text(text.rstrip("\n") + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
     load_bundles()  # validate
     print(f"registered {args.id}")
     if not args.no_index:

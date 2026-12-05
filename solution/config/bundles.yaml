@@ -4,36 +4,46 @@
 #
 # bundles_root is resolved relative to this file; each `path` relative to bundles_root.
 # Fields: id (unique), path, group (account|portfolio|...), optional account (account key,
-# matched against persona team by the policy), optional description / owner_team overrides.
+# matched against persona team by the policy), optional title / description / owner_team overrides
+# (description and owner team are otherwise derived from the bundle's index.md and team concept).
 bundles_root: ../../bundles
 
 bundles:
   - id: account/ferrostahl
+    title: Ferrostahl (customer account)
     path: account/ferrostahl
     group: account
     account: ferrostahl
   - id: account/alutech
+    title: AluTech (customer account)
     path: account/alutech
     group: account
     account: alutech
   - id: portfolio/cloud
+    title: Cloud portfolio
     path: portfolio/cloud
     group: portfolio
   - id: portfolio/ai
+    title: AI portfolio
     path: portfolio/ai
     group: portfolio
   - id: portfolio/robotics
+    title: Robotics portfolio
     path: portfolio/robotics
     group: portfolio
   - id: portfolio/sap
+    title: SAP portfolio
     path: portfolio/sap
     group: portfolio
   - id: portfolio/web
+    title: Web portfolio
     path: portfolio/web
     group: portfolio
   - id: portfolio/operations
+    title: Operations portfolio
     path: portfolio/operations
     group: portfolio
   - id: portfolio/commercial-models
+    title: Commercial models portfolio
     path: portfolio/commercial-models
     group: portfolio
