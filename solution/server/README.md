@@ -33,12 +33,12 @@ Tools: `search(query, limit=8, bundles?)`, `open_concept(bundle, id)`, `get_link
 Every result carries `ref` = `bundle:concept-id` for citations. Hidden or unselected concepts return
 the same `not_found` as non-existent ones.
 
-## Policy interface (P3 replaces the stub)
+## Policy interface
 `server/pi_core/policy.py`: `visible(persona, concept_meta) -> (bool, rule_id)`,
 `redact(persona, concept) -> concept`, plus `list_personas()`, `get_persona(id)`, `signature()`.
 `concept_meta = {bundle, id, title, sensitivity, type, group, account}`.
 The concept passed to `redact` carries `link_map`, `refs` (sources/footnotes → target id) and
-`target_meta` (see `redact.py`). Personas: `config/policy.yaml`, else `config/policy.stub.yaml`.
+`target_meta` (see `redact.py`). Personas and rules are loaded from `config/policy.yaml`.
 
 ## Tests / evidence
 ```bash

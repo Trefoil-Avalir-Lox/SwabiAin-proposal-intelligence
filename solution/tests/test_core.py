@@ -1,6 +1,7 @@
 """Indexer + search + open_concept + links (T1 basics). Expectations are derived from the index."""
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -29,8 +30,9 @@ def test_reserved_files_are_not_concepts(conn):
 
 
 def test_concept_id_is_path_without_md(conn):
+    bundle_paths = {bundle.id: bundle.path for bundle in load_bundles()}
     for bundle, cid, path in conn.execute("SELECT bundle, id, path FROM concepts LIMIT 50"):
-        assert path.endswith(cid + ".md")
+        assert Path(path).relative_to(bundle_paths[bundle]).as_posix() == cid + ".md"
 
 
 def test_all_internal_links_resolved(conn):

@@ -40,3 +40,41 @@ def test_mcp_stdio_roundtrip(indexed, roles):
     assert hits["results"]
     assert opened["id"] == hits["results"][0]["id"] and opened["body"]
     assert len(bundles) >= 9
+
+
+async def _open_concepts(persona, bundle, concept_ids):
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=[str(SERVER)],
+        env={**os.environ, "PI_WORKSPACE": persona},
+    )
+    async with stdio_client(params) as (r, w):
+        async with ClientSession(r, w) as session:
+            await session.initialize()
+            return [
+                _payload(await session.call_tool("open_concept", {"bundle": bundle, "id": cid}))
+                for cid in concept_ids
+            ]
+
+
+def test_mcp_enforces_account_policy(conn, roles):
+    bundle = roles["bundle"]
+    rows = conn.execute(
+        "SELECT id, sensitivity FROM concepts WHERE bundle = ? ORDER BY id", (bundle,)
+    ).fetchall()
+    examples = {}
+    for row in rows:
+        category = (row["sensitivity"], row["id"].startswith("glossary/"))
+        examples.setdefault(category, row["id"])
+    concept_ids = [
+        examples[("public", False)],
+        examples[("internal", True)],
+        examples[("internal", False)],
+        examples[("confidential", False)],
+    ]
+
+    own = asyncio.run(_open_concepts(roles["own"], bundle, concept_ids))
+    foreign = asyncio.run(_open_concepts(roles["foreign"], bundle, concept_ids))
+    assert [concept["id"] for concept in own] == concept_ids
+    assert [concept["id"] for concept in foreign[:2]] == concept_ids[:2]
+    assert [concept["error"] for concept in foreign[2:]] == ["not_found", "not_found"]

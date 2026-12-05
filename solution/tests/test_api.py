@@ -1,8 +1,10 @@
 """REST contract (PLAN §3.1)."""
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from server.api import app
+from server.pi_core import policy
 from server.pi_core.config import load_bundles
 
 c = TestClient(app)
@@ -31,6 +33,37 @@ def test_size_is_per_persona(indexed, roles):
     own = {b["id"]: b["size_visible"] for b in c.get("/api/bundles", params={"persona": roles["own"]}).json()}
     foreign = {b["id"]: b["size_visible"] for b in c.get("/api/bundles", params={"persona": roles["foreign"]}).json()}
     assert foreign[roles["bundle"]] < own[roles["bundle"]]
+
+
+def test_foreign_account_card_counts_only_public_and_internal_glossary(conn, roles):
+    bundle = roles["bundle"]
+    expected = conn.execute(
+        "SELECT COUNT(*) FROM concepts WHERE bundle = ? AND "
+        "(sensitivity = 'public' OR (sensitivity = 'internal' AND id LIKE 'glossary/%'))",
+        (bundle,),
+    ).fetchone()[0]
+    response = c.get("/api/bundles", params={"persona": roles["foreign"]})
+    assert response.status_code == 200
+    card = next(card for card in response.json() if card["id"] == bundle)
+    assert card["size_visible"] == expected
+
+
+def test_policy_change_invalidates_cached_rest_visibility(indexed, roles, tmp_path, monkeypatch):
+    config = yaml.safe_load(policy._POLICY_PATH.read_text(encoding="utf-8"))
+    path = tmp_path / "policy.yaml"
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    monkeypatch.setattr(policy, "_POLICY_PATH", path)
+    persona = {"persona": roles["foreign"]}
+
+    before = c.get("/api/bundles", params=persona).json()
+    before_card = next(card for card in before if card["id"] == roles["bundle"])
+    assert before_card["size_visible"] > 0
+
+    config["rules"] = []
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    after = c.get("/api/bundles", params=persona).json()
+    after_card = next(card for card in after if card["id"] == roles["bundle"])
+    assert after_card["size_visible"] == 0
 
 
 def test_suggest(indexed, roles):

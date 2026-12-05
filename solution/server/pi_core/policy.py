@@ -1,77 +1,137 @@
-"""Access policy — STUB by P1 until P3 delivers the real implementation.
+"""Decide access using a trusted persona ID and indexed concept metadata."""
 
-Contract (§6 Schnittstelle 2), keep these signatures when replacing:
-
-    visible(persona, concept_meta) -> (bool, rule_id)
-    redact(persona, concept)       -> concept
-
-`persona` is a dict {id, name, role, team, ...} (see get_persona).
-`concept_meta` is a dict {bundle, id, sensitivity, type, title, group, account}
-where group/account come from the bundle registry (bundles.yaml).
-
-Stub rule: everything is visible except confidential concepts of a *foreign* account
-(bundle.account != persona.team). Unknown persona -> nothing visible (fail closed).
-Personas are data: config/policy.yaml (P3), falling back to config/policy.stub.yaml.
-"""
-from __future__ import annotations
-
-from pathlib import Path
+from collections.abc import Mapping
+from dataclasses import dataclass
+from threading import Lock
 
 import yaml
 
 from . import redact as _redact
 from .config import CONFIG_DIR
 
-_cache: dict = {"sig": None, "data": None}
+_POLICY_PATH = CONFIG_DIR / "policy.yaml"
+_LEVELS = {"public", "internal", "confidential"}
+_BUNDLE_SCOPES = {"account", "own_account", "other_account", "portfolio"}
 
 
-def _policy_file() -> Path:
-    real = CONFIG_DIR / "policy.yaml"
-    return real if real.exists() else CONFIG_DIR / "policy.stub.yaml"
+@dataclass(frozen=True)
+class _Policy:
+    signature: str
+    personas: dict[str, dict]
+    rules: list[dict]
+
+
+_snapshot = _Policy("", {}, [])
+_snapshot_lock = Lock()
+
+
+def _refresh_policy() -> _Policy:
+    global _snapshot
+    with _snapshot_lock:
+        try:
+            file_stat = _POLICY_PATH.stat()
+            stamp = f"{file_stat.st_mtime_ns}:{file_stat.st_size}"
+            if stamp != _snapshot.signature:
+                data = yaml.safe_load(_POLICY_PATH.read_text(encoding="utf-8")) or {}
+                personas = {persona["id"]: persona for persona in data.get("personas", [])}
+                _snapshot = _Policy(stamp, personas, data.get("rules", []))
+        except FileNotFoundError:
+            _snapshot = _Policy("missing", {}, [])
+        return _snapshot
+
+
+_refresh_policy()
 
 
 def signature() -> str:
-    """Changes whenever the policy data changes (used for caching visibility)."""
-    p = _policy_file()
-    try:
-        return f"{p}:{p.stat().st_mtime_ns}"
-    except OSError:
-        return str(p)
-
-
-def load_policy() -> dict:
-    sig = signature()
-    if _cache["sig"] != sig:
-        p = _policy_file()
-        _cache["data"] = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
-        _cache["sig"] = sig
-    return _cache["data"] or {}
+    """Refresh the loaded policy and identify it for the visibility cache."""
+    return _refresh_policy().signature
 
 
 def list_personas() -> list[dict]:
-    personas = load_policy().get("personas") or {}
-    if isinstance(personas, list):
-        personas = {p["id"]: p for p in personas}
-    return [{"id": pid, **(v or {})} for pid, v in personas.items()]
+    return [persona.copy() for persona in _refresh_policy().personas.values()]
 
 
 def get_persona(persona_id: str | None) -> dict | None:
-    if not persona_id:
+    persona = _refresh_policy().personas.get(persona_id) if persona_id else None
+    return persona.copy() if persona is not None else None
+
+
+def _canonical_id(value: object) -> str | None:
+    if not isinstance(value, str) or "\\" in value:
         return None
-    for p in list_personas():
-        if p["id"] == persona_id:
-            return p
-    return None
+    normalized = value.casefold()
+    parts = normalized.split("/")
+    if any(part in {"", ".", ".."} for part in parts):
+        return None
+    if normalized.endswith(".md") or parts[-1] in {"index", "log"}:
+        return None
+    return normalized
+
+
+def _matches_path(concept_id: str, pattern: str) -> bool:
+    pattern = pattern.casefold()
+    if pattern.endswith("/"):
+        return concept_id.startswith(pattern)
+    return concept_id == pattern
+
+
+def can_read(persona: str | None, concept: Mapping[str, object]) -> tuple[bool, str]:
+    """Return a rule ID or stable denial reason without performing I/O.
+
+    Pass the registered persona ID and canonical metadata from the index.
+    Resolve aliases to their target concept before calling this function.
+    """
+    policy = _snapshot
+    identity = policy.personas.get(persona) if persona is not None else None
+    if identity is None:
+        return False, "unknown_persona"
+
+    concept_id = _canonical_id(concept.get("id"))
+    bundle = concept.get("bundle")
+    group = concept.get("group")
+    account = concept.get("account")
+    level = concept.get("sensitivity")
+    if (
+        concept_id is None
+        or not isinstance(bundle, str)
+        or not bundle
+        or group not in ("account", "portfolio")
+        or not isinstance(level, str)
+        or level not in _LEVELS
+    ):
+        return False, "invalid_concept"
+
+    scopes = {group}
+    if group == "account":
+        if not isinstance(account, str) or not account:
+            return False, "invalid_concept"
+        scopes.add("own_account" if identity["team"] == account else "other_account")
+
+    subject = {"persona": persona, "role": identity["role"], "team": identity["team"]}
+    for rule in policy.rules:
+        selector = rule["bundle_match"]
+        allowed_bundles = scopes if selector in _BUNDLE_SCOPES else {bundle}
+        if selector not in allowed_bundles or level not in rule["levels"]:
+            continue
+        if any(
+            key not in subject or subject[key] != value
+            for key, value in rule.get("subject", {}).items()
+        ):
+            continue
+        includes = rule.get("include_paths", ())
+        excludes = rule.get("exclude_paths", ())
+        if includes and not any(_matches_path(concept_id, pattern) for pattern in includes):
+            continue
+        if any(_matches_path(concept_id, pattern) for pattern in excludes):
+            continue
+        return True, rule["rule_id"]
+
+    return False, "no_matching_rule"
 
 
 def visible(persona: dict | None, concept_meta: dict) -> tuple[bool, str]:
-    if not persona:
-        return False, "stub:unknown-persona"
-    sens = (concept_meta.get("sensitivity") or "confidential").lower()
-    if concept_meta.get("group") == "account" and concept_meta.get("account") != persona.get("team"):
-        if sens not in ("public", "internal"):
-            return False, "stub:foreign-confidential"
-    return True, "stub:allow"
+    return can_read(persona.get("id") if persona else None, concept_meta)
 
 
 def redact(persona: dict | None, concept: dict) -> dict:
