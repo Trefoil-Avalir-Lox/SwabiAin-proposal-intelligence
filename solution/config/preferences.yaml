@@ -1,0 +1,9 @@
+# User preferences per persona (set in the UI, read by the agent via MCP get_preferences).
+# Adding a language = a new entry here; no code change.
+#
+# languages: code -> display name (shown in the UI and passed to the agent)
+# default_language: used until a persona saves a choice
+languages:
+  de: Deutsch
+  en: English
+default_language: de

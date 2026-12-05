@@ -7,6 +7,9 @@ Checks, all driven by the index, the policy and config/output_rules.yaml:
    (copy_check_sensitivity of the audience, and everything the persona may not see).
    Shingles that also occur in an allowed concept or in an allow-list file don't count.
 4. persona: citations of concepts that policy.visible() denies -> "hidden_source"
+5. placeholders left from a template (patterns in output_rules.yaml) -> "placeholder"
+6. coverage (optional, with the agent's decomposition): every requirement ID appears in the
+   document -> else "uncovered_requirement"; a requirement whose section cites no source -> warning
 
 Two modes:
 - reveal_hidden=True  (CLI, operator): hidden concepts are named in the report.
@@ -17,12 +20,14 @@ Two modes:
 from __future__ import annotations
 
 import html
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
+from . import decomposition as dec
 from . import indexer, md
 from . import workspace as ws
 from .config import CONFIG_DIR, db_path, load_bundles
@@ -110,7 +115,7 @@ class Report:
 
 def check_text(raw: str, *, source: str = "<text>", is_html: bool | None = None, audience: str | None = None,
                persona_id: str | None = None, reveal_hidden: bool = True,
-               allow_texts: list[str] | None = None) -> dict:
+               allow_texts: list[str] | None = None, requirements: list[str] | None = None) -> dict:
     from . import service  # late import: service imports a lot
 
     rules = load_rules()
@@ -208,9 +213,45 @@ def check_text(raw: str, *, source: str = "<text>", is_html: bool | None = None,
                              f"Passage copied word-for-word from a source not allowed for a {audience} document.")
             report.errors.append(err)
 
+    # 5: placeholders ------------------------------------------------------
+    for pattern in rules.get("placeholder_patterns") or []:
+        for m in re.finditer(pattern, text):
+            report.errors.append({"type": "placeholder", "line": _line(text, m.start()),
+                                  "excerpt": _excerpt(text, m.start(), m.end()),
+                                  "detail": "Template placeholder left; fill it or remove the section."})
+
+    # 6: coverage of the request's requirements ------------------------------
+    if requirements:
+        _check_coverage(text, requirements, _citation_re(groups), report)
+
     if report.citations == 0:
         report.warnings.append({"type": "no_citations", "detail": "No bundle:concept-id citations found."})
     return report.as_dict()
+
+
+def _id_re(rid: str) -> re.Pattern:
+    return re.compile(rf"(?<![\w-]){re.escape(rid)}(?![\w]|-\w|\.\d)")
+
+
+def _check_coverage(text: str, requirements: list[str], cite_re: re.Pattern, report: Report) -> None:
+    """Each requirement ID must appear; the text from an ID to the next ID should cite a source."""
+    hits = []
+    for rid in dict.fromkeys(requirements):
+        found = [m.start() for m in _id_re(rid).finditer(text)]
+        if not found:
+            report.errors.append({"type": "uncovered_requirement", "id": rid,
+                                  "detail": f"{rid} from the decomposition is not answered in this document."})
+        hits += [(pos, rid) for pos in found]
+    hits.sort()
+    sourced = set()
+    for i, (pos, rid) in enumerate(hits):
+        end = hits[i + 1][0] if i + 1 < len(hits) else len(text)
+        if cite_re.search(text, pos, min(end, pos + 3000)):
+            sourced.add(rid)
+    for rid in dict.fromkeys(r for _, r in hits):
+        if rid not in sourced:
+            report.warnings.append({"type": "requirement_without_citation", "id": rid,
+                                    "detail": f"No bundle:concept-id citation next to {rid}."})
 
 
 def check_path(path: Path, **kwargs) -> list[dict]:
@@ -241,13 +282,20 @@ def _output_dir(persona: dict) -> Path:
 
 def resolve_output_file(persona: dict, file: str) -> Path:
     """Map a tool argument to a path inside the persona's output/ folder, or raise."""
+    return resolve_workspace_file(persona, "output", file)
+
+
+def resolve_workspace_file(persona: dict, folder: str, file: str) -> Path:
+    """Map a tool argument to a path inside input/ or output/ of the persona's workspace, or raise."""
+    if folder not in ("input", "output"):
+        raise OutputCheckError("path_not_allowed")
     raw = (file or "").strip().replace("\\", "/")
-    if raw.startswith("output/"):
-        raw = raw[len("output/"):]
+    if raw.startswith(folder + "/"):
+        raw = raw[len(folder) + 1:]
     parts = [p for p in raw.split("/") if p not in ("", ".")]
     if raw.startswith("/") or re.match(r"^[A-Za-z]:", raw) or any(p == ".." for p in parts) or "\0" in raw:
         raise OutputCheckError("path_not_allowed")
-    root = _output_dir(persona)
+    root = ws.workspace_path(persona) / folder
     target = root.joinpath(*parts)
     try:
         real_root = root.resolve(strict=True)
@@ -259,7 +307,8 @@ def resolve_output_file(persona: dict, file: str) -> Path:
     return real
 
 
-def check_workspace_output(persona_id: str | None, file: str, audience: str | None = None) -> dict:
+def check_workspace_output(persona_id: str | None, file: str, audience: str | None = None,
+                           decomposition: str = "") -> dict:
     """MCP entry point: only files under output/ of the current persona's workspace."""
     from . import policy
 
@@ -276,15 +325,25 @@ def check_workspace_output(persona_id: str | None, file: str, audience: str | No
         if not files or any(f.suffix.lower() not in types for f in files):
             raise OutputCheckError("unsupported_file")
         allow = _input_texts(persona, rules)
+        requirements = None
+        if decomposition:
+            try:
+                plan = json.loads(_read(resolve_output_file(persona, decomposition), rules))
+            except ValueError:
+                raise OutputCheckError("decomposition_invalid")
+            requirements = dec.requirement_ids(plan) if isinstance(plan, dict) else []
         reports = []
         for f in files:
             r = check_text(_read(f, rules), source=f.relative_to(root.parent).as_posix(), audience=audience,
-                           persona_id=persona_id, reveal_hidden=False, allow_texts=allow)
+                           persona_id=persona_id, reveal_hidden=False, allow_texts=allow,
+                           requirements=requirements)
             reports.append(r)
     except OutputCheckError as e:
         log_access(persona_id, "check_output", query=file, decision="denied", reason=str(e)[:80])
-        code = str(e) if str(e) in ("path_not_allowed", "not_found", "unsupported_file") else "invalid_request"
+        code = str(e) if str(e) in ("path_not_allowed", "not_found", "unsupported_file",
+                                    "decomposition_invalid") else "invalid_request"
         detail = {"path_not_allowed": "Only files inside output/ of this workspace can be checked.",
+                  "decomposition_invalid": "The decomposition file is not valid JSON.",
                   "not_found": "No such file in output/.",
                   "unsupported_file": f"Supported: {', '.join(rules.get('file_types') or [])}."}.get(code, str(e))
         return {"error": code, "detail": detail}
@@ -316,3 +375,54 @@ def _input_texts(persona: dict, rules: dict) -> list[str]:
         if p.is_file() and p.suffix.lower() in types and p.resolve().is_relative_to(root.resolve()):
             out.append(visible_text(_read(p, rules), p.suffix.lower() in (".html", ".htm")))
     return out
+
+
+# ---------------------------------------------------------------- decomposition (MCP)
+
+
+def check_workspace_decomposition(persona_id: str | None, file: str, request: str = "") -> dict:
+    """MCP entry point: compare output/<file> with the target read from input/<request>.
+
+    request "" = the only file in input/, or no comparison (free text) if input/ is empty.
+    Reads only the persona's own input/ and output/; no bundle data is involved.
+    """
+    from . import policy
+
+    persona = policy.get_persona(persona_id)
+    if persona is None:
+        return {"error": "unknown_persona", "detail": "No persona/workspace configured."}
+    rules = load_rules()
+    types = tuple(rules.get("file_types") or [])
+    try:
+        path = resolve_output_file(persona, file or "01-decomposition.json")
+        try:
+            plan = json.loads(_read(path, rules))
+        except ValueError:
+            raise OutputCheckError("decomposition_invalid")
+        request_text, request_name = None, "free text"
+        if request:
+            req = resolve_workspace_file(persona, "input", request)
+        else:
+            root = ws.workspace_path(persona) / "input"
+            files = [p for p in sorted(root.glob("*")) if p.is_file() and p.suffix.lower() in types] \
+                if root.is_dir() else []
+            if len(files) > 1:
+                return {"error": "request_ambiguous",
+                        "detail": "Several files in input/; pass request=<file name>.",
+                        "files": [p.name for p in files]}
+            req = files[0] if files else None
+        if req is not None:
+            if req.suffix.lower() not in types:
+                raise OutputCheckError("unsupported_file")
+            request_text = visible_text(_read(req, rules), req.suffix.lower() in (".html", ".htm"))
+            request_name = "input/" + req.name
+    except OutputCheckError as e:
+        code = str(e) if str(e) in ("path_not_allowed", "not_found", "unsupported_file",
+                                    "decomposition_invalid") else "invalid_request"
+        log_access(persona_id, "check_decomposition", query=file, decision="denied", reason=code)
+        return {"error": code, "detail": {"decomposition_invalid": "The decomposition file is not valid JSON.",
+                                          "not_found": "No such file in input/ or output/."}.get(code, code)}
+    result = dec.check(plan, request_text)
+    log_access(persona_id, "check_decomposition", query=file, decision="allowed",
+               reason="ok" if result["ok"] else f"{len(result['errors'])}_errors")
+    return {"request": request_name, **result}

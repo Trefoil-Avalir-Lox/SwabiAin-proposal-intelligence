@@ -22,6 +22,7 @@
     { "action": "*", "resource": "*", "effect": "deny" },
     { "action": "pi_*", "resource": "*", "effect": "allow" },
     { "action": "skill", "resource": "bid-builder", "effect": "allow" },
+    { "action": "skill", "resource": "proposal-strategy", "effect": "allow" },
     { "action": "read", "resource": "input/*", "effect": "allow" },
     { "action": "read", "resource": "output/*", "effect": "allow" },
     { "action": "edit", "resource": "output/*", "effect": "allow" }
@@ -34,9 +35,11 @@
     { "action": "mcp.use", "resource": "pi", "effect": "allow" },
     { "action": "skill.use", "resource": "*", "effect": "deny" },
     { "action": "skill.use", "resource": "bid-builder", "effect": "allow" },
+    { "action": "skill.use", "resource": "proposal-strategy", "effect": "allow" },
     { "action": "tool.use", "resource": "*", "effect": "deny" },
     { "action": "tool.use", "resource": "pi_*:*", "effect": "allow" },
     { "action": "tool.use", "resource": "skill:bid-builder", "effect": "allow" },
+    { "action": "tool.use", "resource": "skill:proposal-strategy", "effect": "allow" },
     { "action": "tool.use", "resource": "read:input/*", "effect": "allow" },
     { "action": "tool.use", "resource": "read:output/*", "effect": "allow" },
     { "action": "tool.use", "resource": "edit:output/*", "effect": "allow" }

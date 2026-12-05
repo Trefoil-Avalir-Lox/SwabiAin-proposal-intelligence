@@ -91,19 +91,44 @@ def select_bundles(bundles: list[str], mode: str = "add") -> dict:
 
 
 @mcp.tool()
-def check_output(file: str, audience: str = "internal") -> dict:
+def get_preferences() -> dict:
+    """The current user's settings from the UI: `language` (code) and `language_name` for chat
+    answers and internal documents, plus the user's own name, role and team. Customer-facing
+    documents use the language the customer's request asks for, not this setting."""
+    return service.get_preferences(_persona())
+
+
+@mcp.tool()
+def check_output(file: str, audience: str = "internal", decomposition: str = "") -> dict:
     """Final check of a finished document in output/, run before handing it over.
 
     file: path inside output/, e.g. "A.html"; "" checks every file in output/.
     audience: "customer" for anything the customer will read, "internal" for 3C-internal notes.
     Checks that every bundle:concept-id citation exists, that a customer document cites only
     sources allowed for customers, and that no passage is copied word-for-word from a source
-    the audience or you may not use. Returns ok plus errors with type, line, excerpt and ref.
+    the audience or you may not use, and that no template placeholder is left.
+    decomposition: optional path in output/ (e.g. "01-decomposition.json"); then every requirement ID
+    in it must be answered in the document, next to a citation.
+    Returns ok plus errors with type, line, excerpt and ref.
     Fix every error (replace the citation, rewrite the passage) and run it again until ok is true.
     """
     from server.pi_core import output_check
 
-    return output_check.check_workspace_output(_persona(), file, audience)
+    return output_check.check_workspace_output(_persona(), file, audience, decomposition)
+
+
+@mcp.tool()
+def check_decomposition(file: str = "01-decomposition.json", request: str = "") -> dict:
+    """Check your decomposition of the customer's request before you go on.
+
+    file: the decomposition JSON in output/. request: the request file in input/ ("" = the only one;
+    for a free-text situation leave input/ empty, then only the format is checked).
+    The expected requirements, lots, targets, response parts and criteria are read from the request
+    itself. Fix every error (missing ID, wrong target value, wrong weight) and run it again.
+    """
+    from server.pi_core import output_check
+
+    return output_check.check_workspace_decomposition(_persona(), file, request)
 
 
 def main() -> None:

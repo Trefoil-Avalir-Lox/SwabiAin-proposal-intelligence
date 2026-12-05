@@ -67,7 +67,11 @@ def make_workspace(persona_id: str) -> Path:
 def launch_workspace(workspace: Path) -> int:
     executable = shutil.which("opencode") or shutil.which("opencode2")
     if not executable:
-        raise ValueError("Install OpenCode 2.2.7 and put opencode on PATH.")
+        name = "opencode.exe" if os.name == "nt" else "opencode"
+        local_executable = Path(sys.prefix) / "opencode-2.2.7" / name
+        if not local_executable.is_file():
+            raise ValueError(f"Install OpenCode 2.2.7 on PATH or place it at {local_executable}.")
+        executable = str(local_executable)
     runtime = workspace / ".opencode-runtime"
     if runtime.resolve() != runtime:
         raise ValueError(f"Workspace runtime points to another location: {runtime}")

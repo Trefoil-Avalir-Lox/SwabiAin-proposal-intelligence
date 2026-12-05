@@ -160,6 +160,20 @@ def test_workspace_launcher_uses_the_generated_location(tmp_path, monkeypatch, r
         assert Path(kwargs["env"]["OPENCODE_DB"]).is_relative_to(path)
 
 
+def test_workspace_launcher_finds_the_local_opencode_without_path(tmp_path, monkeypatch):
+    executable_dir = tmp_path / "opencode-2.2.7"
+    executable_dir.mkdir()
+    executable = executable_dir / ("opencode.exe" if workspace.os.name == "nt" else "opencode")
+    executable.touch()
+    monkeypatch.setattr(workspace.sys, "prefix", str(tmp_path))
+    monkeypatch.setattr(workspace.shutil, "which", lambda _: None)
+    calls = []
+    monkeypatch.setattr(workspace.subprocess, "call", lambda args, **kw: calls.append(args) or 0)
+
+    assert workspace.launch_workspace(tmp_path) == 0
+    assert calls == [[str(executable), "--standalone", str(tmp_path)]]
+
+
 @pytest.fixture
 def resolution_bundle(tmp_path, monkeypatch, roles):
     root = tmp_path / "bundles" / "example"

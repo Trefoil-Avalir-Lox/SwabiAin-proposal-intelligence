@@ -100,6 +100,28 @@ def get_selection(persona: str = Query(...)):
     return {"persona": p, "bundles": state.get_selection(p)}
 
 
+class PreferencesBody(BaseModel):
+    persona: str
+    language: str
+
+
+@app.get("/api/preferences")
+def get_preferences(persona: str = Query(...)):
+    p = _persona_or_404(persona)
+    return {"persona": p, **state.get_preferences(p)}
+
+
+@app.put("/api/preferences")
+def put_preferences(body: PreferencesBody):
+    p = _persona_or_404(body.persona)
+    try:
+        prefs = state.set_preferences(p, body.language)
+    except ValueError as e:
+        raise HTTPException(400, {"error": "unknown_language", "detail": str(e)})
+    log.log_access(p, "ui:set_preferences", query="language:" + prefs["language"])
+    return {"persona": p, **prefs}
+
+
 @app.post("/api/reindex")
 def reindex(persona: str, force: bool = True):
     p = _persona_or_404(persona)

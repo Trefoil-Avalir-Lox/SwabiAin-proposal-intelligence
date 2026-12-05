@@ -38,3 +38,39 @@ def set_selection(persona: str, bundles: list[str]) -> list[str]:
         conn.execute("ROLLBACK")
         raise
     return get_selection(persona)
+
+
+# ---------------------------------------------------------------- preferences (UI language)
+
+def _preference_rules() -> dict:
+    import yaml
+
+    from .config import CONFIG_DIR
+
+    f = CONFIG_DIR / "preferences.yaml"
+    data = (yaml.safe_load(f.read_text(encoding="utf-8")) if f.is_file() else None) or {}
+    languages = {str(k): str(v) for k, v in (data.get("languages") or {"en": "English"}).items()}
+    default = str(data.get("default_language") or next(iter(languages)))
+    if default not in languages:
+        raise ValueError(f"default_language {default!r} is not in languages")
+    return {"languages": languages, "default_language": default}
+
+
+def get_preferences(persona: str) -> dict:
+    """Saved preferences of a persona; defaults from config/preferences.yaml until saved."""
+    rules = _preference_rules()
+    row = connect().execute("SELECT language FROM preferences WHERE persona=?", (persona,)).fetchone()
+    lang = row[0] if row and row[0] in rules["languages"] else rules["default_language"]
+    return {"language": lang, "language_name": rules["languages"][lang],
+            "languages": rules["languages"]}
+
+
+def set_preferences(persona: str, language: str) -> dict:
+    rules = _preference_rules()
+    if language not in rules["languages"]:
+        raise ValueError(f"unknown language {language!r}; use one of {', '.join(rules['languages'])}")
+    connect().execute(
+        "INSERT INTO preferences(persona, language, updated_at) VALUES(?,?,?) "
+        "ON CONFLICT(persona) DO UPDATE SET language=excluded.language, updated_at=excluded.updated_at",
+        (persona, language, time.time()))
+    return get_preferences(persona)

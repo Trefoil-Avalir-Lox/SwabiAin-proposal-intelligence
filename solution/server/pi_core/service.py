@@ -483,6 +483,17 @@ def suggest_bundles(persona_id: str | None, topic: str, top: int = 3) -> list[di
     return out
 
 
+def get_preferences(persona_id: str | None) -> dict:
+    """Preferences of the persona bound to this session (never of another persona)."""
+    persona = policy.get_persona(persona_id)
+    if persona is None:
+        log_access(persona_id, "get_preferences", decision="denied", reason="unknown_persona")
+        return {"error": "unknown_persona", "detail": "No persona/workspace configured."}
+    log_access(persona_id, "get_preferences")
+    return {**state.get_preferences(persona_id),
+            "user": {"name": persona.get("name"), "role": persona.get("role"), "team": persona.get("team")}}
+
+
 @_consistent_index
 def export_log(persona_id: str, limit: int) -> list[dict]:
     """Expose the persona's activity without raw input or restricted concept identifiers."""
