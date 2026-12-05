@@ -1,0 +1,106 @@
+PROMPT 3 VON 3 – DESIGN TEIL 2: DESIGN JE ANSICHT – PROPOSAL INTELLIGENCE (für Lovable)
+==========================================================
+Das globale Designsystem und die Formatvorlagen für Kundenangebot und interne Fassung (Prompt 2 von 3 – Design Teil 1) sind umgesetzt. Verfeinere jetzt die einzelnen Ansichten nach den folgenden Vorgaben. Ändere NUR Aussehen und Bewegung, NICHT Funktionen, Daten, Data-Service, Rechtelogik oder Texte. Einzige neue Funktionen: Vorlagen-Auswahl und Logo-Upload über der Vorschau des Kundendokuments (siehe 3.6a) sowie die Live-Vorschau und der PDF-/HTML-Export der internen Fassung (Angebot plus hervorgehobene interne Hinweise) mit der Vorlage „intern“ (siehe 3.6b). Nutze für die App ausschließlich die vorhandenen Design-Tokens, für die Dokumente ausschließlich die Formatvorlagen.
+
+
+3.1 LOGIN
+- Ruhige, zentrierte Karte mit viel Weißraum, App-Name als große, eng gesperrte Überschrift, ein einziger primärer Button.
+- Fehlermeldungen direkt unter dem betroffenen Feld, sachlich formuliert; die Karte schüttelt sich bei falscher Anmeldung höchstens dezent (bei reduzierter Bewegung: nur Farbwechsel).
+- Nutzer-Bereich oben rechts als kompaktes Element in der durchscheinenden Kopfzeile; Abmelden immer an exakt derselben Stelle.
+- Das Public-Banner ist eine schmale, graue, ruhige Leiste direkt unter der Kopfzeile – informierend, nicht alarmierend.
+
+3.2 ANFRAGE HOCHLADEN
+- Das Upload-Feld ist die eine große Hauptfläche der Seite, mit weichem, gestricheltem Rand und klarer Anleitung.
+- Sofortige, kontinuierliche Rückmeldung beim Darüberziehen einer Datei: Feld hebt sich leicht an, Rand wird zur Akzentfarbe, Hintergrund hellt auf. Beim Verlassen kehrt es weich zurück.
+- Nach erfolgreichem Upload verwandelt sich das Feld räumlich in die Vorschau (die Vorschau wächst aus dem Feld heraus, nicht aus dem Nichts).
+- Vorschau klar gegliedert: Kunde und Titel groß, Frist als hervorgehobener Termin, Lose als Gruppen, Anforderungen als übersichtliche Liste mit ihren IDs.
+- Fehlerzustände je mit eigenem Symbol, klarer Ursache und konkretem nächsten Schritt („Bitte eine .md-Datei wählen“, „Die Datei ist leer“, „Kunde konnte nicht zugeordnet werden – bitte Datei prüfen“). Fehler sind sofort behebbar, ohne Seitenwechsel.
+
+3.3 KUNDENLAGE (Account-Bundle, nur lesen)
+- Lesemodus mit ruhiger, gut lesbarer Typografie, großzügiger Zeilenhöhe und klaren Zwischenüberschriften.
+- Ansprechpartner als Karten; Details eine Ebene tiefer aufklappbar (Feder ohne Nachschwingen, Inhalt wächst aus der Karte).
+- Abschnitte (Anforderungen, Risiken, Entscheidungen usw.) als ruhige, einklappbare Gruppen in der Reihenfolge der Daten; jedes Element mit kleiner Sensitivity-Marke und gedämpfter ref.
+- „confidential“-Elemente in einer eigenen, deutlich abgesetzten Fläche: Schloss-Symbol, roter Akzentrand, Hinweistext. Unverwechselbar, aber nicht schrill.
+- Ohne Berechtigung wirkt die Ansicht vollständig und aufgeräumt – keine Lücken, keine ausgegrauten Platzhalter, keine leeren Karten, die verraten, dass etwas fehlt.
+
+3.4 WISSEN AUSWÄHLEN (nur Portfolio-Bundles)
+- Gleichmäßiges Kachelraster mit festen Abständen; Kacheln reagieren beim Darüberfahren mit leichtem Anheben und tieferem Schatten.
+- Eingeschaltete Kacheln klar erkennbar (Akzentrand, Häkchen) – nicht nur über den Schalter. Klick auf die Kachelfläche schaltet ebenfalls um; der Schalter reagiert sofort.
+- „Empfohlen“-Badge klein, ruhig, in Akzentfarbe; Begründung und abgedeckte Anforderungen als kurze, sachliche Zeile darunter, die abgedeckten Anforderungs-IDs als kleine Chips.
+- Veraltet-Hinweis mit Warnsymbol in Bernstein, knapp formuliert.
+- Ansprechpartner kompakt am Kachelfuß; E-Mail/Telefon als klar erkennbare Links, fehlende Angaben werden einfach weggelassen (keine leeren Felder).
+- Suche filtert live beim Tippen; ausgefilterte Kacheln blenden weich aus, verbleibende rücken mit Federbewegung nach (keine Sprünge). Leerer Zustand mit freundlichem Hinweis.
+- Hinweis bei weniger als vier gewählten Bundles als ruhige Info-Zeile in der unteren Leiste, nicht als Warnung.
+- Freitextfeld als großzügige, einladende Fläche mit Platzhaltertext.
+- Untere Leiste als schwebende, durchscheinende Ebene über dem Inhalt; gewählte Bundles erscheinen darin als Chips, die beim An-/Abwählen weich hinein- bzw. hinausgleiten. „Angebot erstellen“ ist der einzige primäre Button der Seite.
+
+3.5 ERSTELLUNG (LADEBILDSCHIRM)
+- Ruhiger, konzentrierter Bildschirm. Gewünschte Emotion: Vertrauen, dass gerade sorgfältig gearbeitet wird.
+- Schritte wechseln sichtbar von „wartet“ über „läuft“ zu „erledigt“ (Häkchen erscheint mit kurzer, gedämpfter Bewegung). Der laufende Schritt ist hervorgehoben.
+- Fortschrittsbalken bewegt sich kontinuierlich und nie rückwärts; keine endlos pulsierenden Effekte.
+- „Abbrechen“ zurückhaltend gestaltet (sekundär). Die Rückfrage erscheint als Dialog, der aus dem Button heraus wächst, mit abgedunkeltem Hintergrund; „Weiter erstellen“ ist die hervorgehobene, sichere Option.
+- Beim Abschluss gleitet die Ansicht räumlich konsistent (nach rechts vorwärts) ins Ergebnis.
+
+3.6 ERGEBNIS – gemeinsames Design
+- Drei Reiter (Kundendokument A, Interne Notiz B, Source-Map C) als segmentierte Umschaltung oben; Wechsel mit kurzer, ungedämpfter Federbewegung. Die Reiter sind visuell sofort unterscheidbar – ein Verwechseln muss unmöglich sein.
+
+a) KUNDENDOKUMENT (A) – EDITOR MIT LIVE-VORSCHAU
+- Trennlinie zwischen Editor und Vorschau verschiebbar; folgt dem Zeiger exakt 1:1 und respektiert den Greifpunkt. An Mindestbreiten weich nachgeben (Gummiband) statt hart stoppen.
+- Editor: ruhige Schreibfläche, lesefreundliche Zeilenlänge, Abschnittstitel als klare Zwischenüberschriften.
+- Vorschau: realistisch wirkende Seiten auf neutralem Hintergrund mit sanftem Seitenschatten; Änderungen erscheinen ohne Flackern oder Springen der Scrollposition.
+- Über der Vorschau eine kompakte Leiste „Vorlage“: Auswahlfeld mit allen Kundenvorlagen aus /templates (Name und kurze Beschreibung; die Vorlage „intern“ erscheint hier nie), daneben „Logo ersetzen“ (SVG oder PNG, mit kleiner Vorschau des aktuellen Logos). Wechsel der Vorlage oder des Logos wirkt sofort auf Vorschau, HTML- und PDF-Export; die Seiten blenden dabei weich über, ohne dass die Scrollposition springt. Die gewählte Vorlage bleibt pro Angebot gespeichert (vorerst lokal im Browser).
+- Die Leiste gehört optisch zur App (Apple-Design), nicht zum Dokument; das Dokument darunter zeigt ausschließlich die Formatvorlage.
+- Abschnitts-Label „Dokumentiert in den Bundles“ bzw. „Unsere Empfehlung“ klein über dem Abschnittstitel.
+- Beleg-Unterstreichung sehr dezent (fein, leicht gepunktet oder in gedämpfter Akzentfarbe), damit der Text lesbar bleibt.
+- Tooltip erscheint ohne spürbare Verzögerung, wächst aus der unterstrichenen Stelle heraus, als leichte durchscheinende Fläche, ohne Abdunklung des Hintergrunds. Er bleibt stehen, wenn die Maus hineinwandert, damit Links klickbar sind.
+- Die Vorschau zeigt nur das schlanke Angebot (Vorlage „kunde“) ohne Quellen und Markierungen. Die Ausarbeitung mit Belegen (Abschnitte, Compliance-Matrix, Risiken) bleibt im Editor sichtbar, optisch klar als „nur im Tool“ gekennzeichnet (z. B. kleines Label „nicht im Angebot“).
+- Compliance-Matrix als klare Tabelle: Anforderungs-ID, Status-Marke (met grün mit Häkchen, partly gelb mit Halbkreis, not met grau mit Strich), Position, Belege als kleine ref-Chips mit Tooltip. Zeilen ohne Beleg oder fehlende Anforderungen gelb hinterlegt.
+- Abweichungstabelle und Top-Risiken im selben Tabellenstil wie die Compliance-Matrix.
+- Lücken in warmem Gelb hinterlegt; die „Wen fragen?“-Box direkt daneben bzw. darunter, mit Ansprechpartner und anklickbaren Kontaktlinks; „Bundle hinzufügen“ als kleiner sekundärer Button darin.
+- „Neu erstellen“ als zurückhaltender Button direkt am Abschnitt. Während der Neuerstellung zeigt nur dieser Abschnitt einen Ladezustand; der Rest bleibt bedienbar. Danach ist der vorherige Text per Rückgängig wiederherstellbar.
+
+b) INTERNE NOTIZ (B)
+- Roter Rahmen und großes, schräg gestelltes, halbtransparentes Wasserzeichen im Hintergrund, das die Lesbarkeit nicht stört.
+- Leicht abweichender Flächenton (z. B. warmer, gedämpfter Hintergrund), damit schon im Augenwinkel klar ist: Das ist nicht das Kundenangebot.
+- „Nötige Freigaben“ als Liste mit Freigabestufe als Marke; „Darf nicht zum Kunden“ als eigene, rot umrandete Box mit Schloss.
+- Wie beim Kundendokument: links Editor, rechts Live-Vorschau – hier mit der Vorlage „intern“. Die Vorschau zeigt das komplette Angebot aus A (gleiche Seiten, Positionen und Preise) mit rotem Band, Wasserzeichen und rot hervorgehobenen „INTERN“-Hinweisen an den passenden Stellen (nach der Anrede, je Gruppe in der Preistabelle, nach den Summen), danach den internen Anhang auf neuer Seite. Keine Vorlagen-Auswahl.
+- Im Editor von B sind nur die internen Hinweise und der Anhang bearbeitbar; das Angebot selbst wird in A bearbeitet und erscheint in B automatisch gleich. Jeder Hinweis im Editor trägt dasselbe rote „INTERN“-Etikett wie in der Vorschau.
+- „Kopieren“, „Als Markdown exportieren (intern)“ und „PDF / HTML exportieren (intern)“ als sekundäre Buttons mit roter Intern-Kennzeichnung; die Exporte laufen vorher durch die Prüfung mit audience „internal“; kurze Abschlussrückmeldung („In Zwischenablage kopiert“ / „Nur intern verwenden“).
+
+c) SOURCE-MAP (C)
+- Ebenfalls mit Intern-Kennzeichnung (roter Akzent, aber schlichter als die interne Notiz).
+- Dichte Tabelle: Aussage, ref (gleichbreite Schrift), Sensitivity-Marke, verwendet in A/B als kleine Chips. Filter als segmentierte Umschaltung über der Tabelle.
+- Einträge „confidential“ + „A“ rot hinterlegt mit Schloss; Klick springt zur Stelle im Kundendokument.
+
+3.7 EXPORT
+- „Als HTML exportieren“ und „PDF exportieren“ stehen als zusammengehörige Gruppe über der Vorschau; HTML ist die primäre Aktion, PDF die sekundäre Alternative daneben (gleiche Größe, zurückhaltendere Gestaltung).
+- Die Exporte von B und C sitzen in ihren eigenen Reitern, räumlich getrennt von den Kundenexporten, und tragen die interne Kennzeichnung (roter Akzent, Schloss- bzw. Intern-Symbol), damit sie nie mit einem Kundenexport verwechselt werden. Sie zeigen nach dem Export eine kurze Abschlussrückmeldung mit Hinweis „Nur intern verwenden“.
+- Die Prüfung erscheint als Dialog, der aus dem Export-Button heraus wächst, mit Angabe der Zielgruppe (Kunde / intern). Prüfschritte laufen sichtbar ab.
+- Ergebnis klar getrennt nach Schwere: erfundene Quellen, vertrauliche Zitate und wörtliche vertrauliche Passagen (Fehler, rot, Export gesperrt), offene Lücken (Warnung, gelb), alles grün (Abschluss). „Erneut prüfen“ als klarer Button im Dialog.
+- Bei Sperre: Jeder Fund ist anklickbar und springt zur Stelle im Editor; die Stelle wird rot markiert und kurz hervorgehoben (bei reduzierter Bewegung ohne Animation).
+- „Ich habe das Dokument geprüft“ als echtes Kontrollkästchen; der Download-Button wird erst danach aktiv – die Aktivierung ist sichtbar, aber unaufgeregt.
+- Erfolgreicher Download mit kurzer Abschlussrückmeldung.
+
+3.8 ZUGRIFFSPROTOKOLL (eigener Menüpunkt)
+- Erreichbar über einen klar benannten Menüpunkt außerhalb der Fortschrittsleiste.
+- Dichte, gut scannbare Tabelle: ruhige Zeilen, ausreichende Zeilenhöhe, fixierte Kopfzeile (durchscheinend mit weichem Übergang statt harter Linie), Zahlen und Zeiten in gleichbreiten Ziffern für saubere Ausrichtung.
+- Ergebnis als kleine Statusmarke mit Farbe UND Text/Symbol (Häkchen / Schloss).
+- „Als CSV exportieren“ als sekundärer Button oben rechts über der Tabelle.
+
+----------------------------------------------------------
+ZUM SCHLUSS PRÜFEN (GESAMTABNAHME)
+----------------------------------------------------------
+- Keine Inhalte, Namen oder IDs im Komponenten-Code; alle Design-Werte zentral als Tokens.
+- Jede Interaktion gibt beim Drücken sofort Rückmeldung.
+- Alle Animationen sind unterbrechbar und starten vom aktuell sichtbaren Zustand.
+- Ein- und Ausblendungen folgen demselben Weg; Popover und Dialoge wachsen aus ihrem Auslöser.
+- Nachschwingen nur bei Interaktionen mit echtem Schwung.
+- Hell-/Dunkelmodus, „Bewegung reduzieren“, „Transparenz reduzieren“ und „Erhöhter Kontrast“ werden respektiert.
+- Layout bleibt bei vergrößerter Schrift intakt.
+- Vertrauliche und interne Inhalte sind in jeder Ansicht unverwechselbar gekennzeichnet und können nie ins exportierte Kundendokument (HTML oder PDF) gelangen.
+- PDF- und HTML-Export sind inhaltlich und gestalterisch identisch und durchlaufen denselben Check.
+- Interne Notiz (B) und Source-Map (C) sind als intern gekennzeichnet und klar von den Kundenexporten getrennt.
+- Sensitivity-Marken und refs sehen in jeder Ansicht gleich aus.
+- Vorlagen-Auswahl und Logo-Upload wirken sofort und identisch auf Vorschau, HTML und PDF; das Kundendokument enthält keine App-Gestaltung.
+- Nicht berechtigte Inhalte sind in keiner Form erkennbar (weder sichtbar noch als Zahl oder Platzhalter).
+- Jede Ansicht beantwortet: Wo bin ich? Wohin kann ich? Wie komme ich zurück?
