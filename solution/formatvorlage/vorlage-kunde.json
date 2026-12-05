@@ -1,0 +1,302 @@
+{
+  "id": "kunde",
+  "name": "Kundenangebot",
+  "description": "Schlankes, klassisches Angebot an den Kunden – nur das, was in ein Angebot gehört: Absender, Empfänger, Angebotsdaten, Ansprechpartner, Positionen mit Preisen, Summen, Bedingungen, Gruß und Auftragserteilung. Keine Quellen, keine internen Inhalte.",
+  "version": "3.0",
+  "applies_to": "Angebotsschreiben für den Kunden: Vorschau, HTML- und PDF-Export (Ansicht „Angebotsschreiben“). Nicht für die Dateien A, B, C des Agenten.",
+  "settings": {
+    "_note": "Feste Einstellungen der Firma. Später aus den Firmen-Einstellungen im Backend; bis dahin hier gepflegt.",
+    "firma": {
+      "name": "Cumulus Cloud Consulting GmbH",
+      "strasse": "Wolkenweg 3",
+      "plz_ort": "70173 Stuttgart",
+      "telefon": "+49 711 000000-0",
+      "email": "info@cumulus.example",
+      "website": "www.cumulus.example",
+      "geschaeftsfuehrung": "Dr. Anna Beispiel",
+      "registergericht": "Amtsgericht Stuttgart",
+      "registernummer": "HRB 000000",
+      "ust_id": "DE000000000",
+      "bank": "Beispielbank",
+      "iban": "DE00 0000 0000 0000 0000 00",
+      "bic": "BEISDEXXXXX"
+    },
+    "logo": {
+      "file": "logo-cumulus.svg",
+      "height_mm_page1": 16,
+      "height_mm_following": 8
+    },
+    "angebotsnummer_format": "ANG-{jahr}-{laufnummer:4}",
+    "gueltigkeit_tage": 30,
+    "ust_satz": 19,
+    "waehrung": "EUR",
+    "standardtexte": {
+      "anrede_fallback": "Sehr geehrte Damen und Herren",
+      "einleitung": "vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an:",
+      "schlusstext": "Wir freuen uns auf Ihren Auftrag. Bei Fragen erreichen Sie mich jederzeit unter den oben genannten Kontaktdaten.",
+      "gruss": "Mit freundlichen Grüßen",
+      "zahlung": "Zahlbar innerhalb von 30 Tagen ohne Abzug.",
+      "hinweis": "Es gelten unsere Allgemeinen Geschäftsbedingungen."
+    },
+    "auftragserteilung_anzeigen": true
+  },
+  "variables": {
+    "_note": "Jede Variable hat genau eine Quelle. Nichts davon steht fest im Code. Leere Variablen werden samt Zeile weggelassen, nie als Platzhalter gedruckt. Das Backend liefert nur Persona-Name und -Rolle; alles andere kommt aus dem Entwurf, dem Profil, den settings oder wird berechnet.",
+    "firma.*": {
+      "quelle": "settings.firma"
+    },
+    "vertrieb.name": {
+      "quelle": "Gewählte Persona (/api/personas): name"
+    },
+    "vertrieb.rolle": {
+      "quelle": "Gewählte Persona (/api/personas): role, übersetzt mit den Rollenbezeichnungen der Oberflächentexte"
+    },
+    "vertrieb.telefon": {
+      "quelle": "Dialog „Mein Profil“ (im Browser pro Persona gespeichert)"
+    },
+    "vertrieb.email": {
+      "quelle": "Dialog „Mein Profil“ (im Browser pro Persona gespeichert)"
+    },
+    "kunde.firma": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Firma (Vorschläge aus den Titeln der Bundles der Gruppe „account“)"
+    },
+    "kunde.ansprechpartner": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Ansprechpartner (Name mit Titel)"
+    },
+    "kunde.anrede": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Anrede, z. B. „Sehr geehrte Frau Dr. Muster“; leer → settings.standardtexte.anrede_fallback"
+    },
+    "kunde.strasse": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Straße"
+    },
+    "kunde.plz_ort": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): PLZ und Ort"
+    },
+    "kunde.nummer": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Kundennummer"
+    },
+    "angebot.nummer": {
+      "quelle": "automatisch nach settings.angebotsnummer_format"
+    },
+    "angebot.datum": {
+      "quelle": "automatisch: Datum beim Anlegen des Entwurfs, überschreibbar"
+    },
+    "angebot.gueltig_bis": {
+      "quelle": "automatisch: angebot.datum + settings.gueltigkeit_tage"
+    },
+    "angebot.betreff": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Betreff"
+    },
+    "angebot.anrede": {
+      "quelle": "kunde.anrede"
+    },
+    "angebot.einleitung": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Einleitung; leer → settings.standardtexte.einleitung"
+    },
+    "angebot.leistungszeitraum": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Leistungszeitraum"
+    },
+    "angebot.schlusstext": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Schlusstext; leer → settings.standardtexte.schlusstext"
+    },
+    "gruppe.titel": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Titel der Positionsgruppe, z. B. Los (optional)"
+    },
+    "pos.nr": {
+      "quelle": "automatisch: Gruppe.Laufnummer (1.1, 1.2 …) bzw. 1, 2, 3 ohne Gruppen"
+    },
+    "pos.titel": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Position – Titel"
+    },
+    "pos.beschreibung": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Position – kurze Beschreibung (optional)"
+    },
+    "pos.menge": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Position – Menge"
+    },
+    "pos.einheit": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Position – Einheit, z. B. PT, Monate, pauschal"
+    },
+    "pos.einzelpreis": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Position – Einzelpreis"
+    },
+    "pos.gesamt": {
+      "quelle": "berechnet: menge × einzelpreis"
+    },
+    "summe.netto": {
+      "quelle": "berechnet: Summe aller pos.gesamt"
+    },
+    "summe.ust_satz": {
+      "quelle": "settings.ust_satz"
+    },
+    "summe.ust_betrag": {
+      "quelle": "berechnet: netto × ust_satz"
+    },
+    "summe.brutto": {
+      "quelle": "berechnet: netto + ust_betrag"
+    },
+    "bedingungen.zahlung": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Zahlungsbedingungen; leer → settings.standardtexte.zahlung"
+    },
+    "bedingungen.hinweis": {
+      "quelle": "Entwurf (Formular „Angebotsschreiben“): Hinweis; leer → settings.standardtexte.hinweis"
+    },
+    "seite / seiten": {
+      "quelle": "automatisch beim Seitenumbruch"
+    }
+  },
+  "document_structure": [
+    "Seite 1: Absenderzeile, Logo, Rücksendezeile, Empfängeranschrift, Infoblock (Angebotsnummer, Datum, Gültig bis, Kundennummer, Ihr Ansprechpartner, Telefon, E-Mail)",
+    "Überschrift „Angebot“ + Betreff",
+    "Anrede + Einleitung (ein Satz)",
+    "Positionstabelle (Pos., Leistung mit kurzer Beschreibung, Menge, Einheit, Einzelpreis, Gesamt), optional gruppiert",
+    "Summenblock rechtsbündig: Nettobetrag, zzgl. USt., Gesamtbetrag",
+    "Bedingungen: Leistungszeitraum, Zahlungsbedingungen, Gültigkeit, Hinweis",
+    "Schlusstext, Grußformel, Name und Rolle des Vertrieblers",
+    "Auftragserteilung (optional, settings.auftragserteilung_anzeigen)",
+    "Jede Seite: Pflichtangaben-Fußzeile mit „Seite X von Y“; ab Seite 2 kleine Kopfzeile mit Logo, Angebotsnummer, Datum, Kunde"
+  ],
+  "not_in_customer_document": [
+    "Quellenangaben, refs (bundle:concept-id), Fußnoten, Sensitivity-Marken",
+    "alle Felder des Formularbereichs „Intern“ (Kosten, Marge, Hinweise, Kurzfazit, Freigaben, Risiken, Quellen)",
+    "Inhalte der Agenten-Dateien A, B, C"
+  ],
+  "colors": {
+    "primary": "#0F2A47",
+    "text": "#1D2430",
+    "muted": "#5B6472",
+    "background": "#FFFFFF",
+    "surface": "#F3F5F8",
+    "border": "#DCE1E8",
+    "usage": "Sehr zurückhaltend: primary nur für die Überschrift „Angebot“, Gruppenzeilen, Tabellen-Unterkante und Gesamtbetrag. Sonst Schwarz/Grau auf Weiß.",
+    "_contrast_check": "Alle Text/Hintergrund-Paare erfüllen WCAG AA (mind. 4.5:1)."
+  },
+  "fonts": {
+    "family": "Inter",
+    "fallback": "system-ui, -apple-system, 'Segoe UI', Arial, sans-serif",
+    "weights": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "loading": "Lokal mit der App ausliefern (z. B. @fontsource), kein externes CDN.",
+    "numbers": "tabular-nums (Beträge stehen sauber untereinander)"
+  },
+  "typography": {
+    "_unit": "pt",
+    "body": {
+      "size": 10,
+      "line_height": 1.5
+    },
+    "offer_title": {
+      "size": 16,
+      "weight": 700,
+      "color": "primary"
+    },
+    "offer_subject": {
+      "size": 10.5,
+      "weight": 600
+    },
+    "info_block": {
+      "size": 8,
+      "line_height": 1.55
+    },
+    "return_line": {
+      "size": 7,
+      "color": "muted"
+    },
+    "table": {
+      "size": 8.6,
+      "line_height": 1.38
+    },
+    "table_head": {
+      "size": 7.2,
+      "weight": 700,
+      "case": "upper",
+      "tracking_em": 0.04
+    },
+    "position_description": {
+      "size": 8.2,
+      "color": "muted"
+    },
+    "totals": {
+      "size": 9,
+      "grand_total": {
+        "size": 10.5,
+        "weight": 700,
+        "color": "primary"
+      }
+    },
+    "legal_footer": {
+      "size": 6.6,
+      "color": "muted"
+    },
+    "rules": [
+      "Linksbündig, nie Blocksatz.",
+      "Beträge rechtsbündig im deutschen Format (1.234,00 €)."
+    ]
+  },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin_mm": {
+      "left": 25,
+      "right": 20,
+      "top_following_pages": 10,
+      "bottom": 10
+    },
+    "page1_positions_mm": {
+      "_norm": "DIN 5008 Form B, passt in Fensterumschläge",
+      "sender": {
+        "top": 14,
+        "left": 25
+      },
+      "logo": {
+        "top": 12,
+        "right": 20
+      },
+      "address_field": {
+        "top": 45,
+        "left": 20,
+        "width": 85,
+        "height": 45
+      },
+      "info_block": {
+        "top": 50,
+        "left": 120,
+        "width": 70
+      },
+      "body_start": 98,
+      "fold_marks": [
+        105,
+        148.5,
+        210
+      ]
+    }
+  },
+  "tables": {
+    "head": "heller surface-Hintergrund, Unterkante 0.75 pt primary",
+    "rows": "0.5 pt Linie zwischen den Zeilen, kein Zebra",
+    "group_row": "fett, primary, sehr heller Hintergrund",
+    "repeat_header_on_new_page": true,
+    "avoid_row_break": true,
+    "totals_block": {
+      "width_mm": 82,
+      "align": "right",
+      "grand_total": "doppelte Unterstreichung"
+    }
+  },
+  "print": {
+    "print_color_adjust": "exact",
+    "orphans": 3,
+    "widows": 3,
+    "keep_together": [
+      "totals_block",
+      "closing",
+      "acceptance"
+    ],
+    "screen_preview": "Seiten auf grauem Hintergrund mit leichtem Schatten, nur in der Vorschau.",
+    "pdf_export": "Browser-Druck aus demselben Layout wie Vorschau und HTML-Export."
+  }
+}

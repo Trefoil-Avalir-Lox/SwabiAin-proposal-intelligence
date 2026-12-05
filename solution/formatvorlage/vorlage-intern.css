@@ -1,0 +1,71 @@
+/* Formatvorlage „Intern“ – Interne Fassung des Angebots (B) und Source-Map (C).
+   Baut auf vorlage-kunde.css auf (gleiche Schrift, Tabellen, Seitenraster) und ändert nur,
+   was das interne Dokument unverwechselbar macht. Werte entsprechen vorlage-intern.json. */
+
+@import url("vorlage-kunde.css");
+
+:root {
+  --intern: #B42318;        /* Signalfarbe intern / vertraulich */
+  --intern-bg: #FDECEA;
+  --internal-t: #2F4B8A; --internal-b: #E9EEF8;
+  --public-t: #57606A;   --public-b: #F1F3F5;
+}
+
+/* Rotes Band oben auf jeder Seite */
+.intern-band { background: var(--intern); color: #fff; font-size: 7.5pt; font-weight: 700; letter-spacing: .12em;
+               text-transform: uppercase; padding: 2.2mm var(--m-right) 2.2mm var(--m-left);
+               display: flex; justify-content: space-between; }
+.intern-band span:last-child { font-weight: 500; letter-spacing: .04em; text-transform: none; }
+
+/* Wasserzeichen */
+.page.intern::after { content: "INTERN"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-35deg);
+                      font-size: 120pt; font-weight: 800; letter-spacing: .08em; color: var(--intern); opacity: .045;
+                      pointer-events: none; z-index: 0; }
+.page.intern:not(.letter) > * { position: relative; z-index: 1; }
+.page.intern.letter > *:not(.intern-band) { z-index: 1; }
+.page.intern { grid-template-rows: auto auto 1fr auto; }
+
+/* Kurzfazit */
+.verdict { border: .75pt solid var(--border); border-left: 1.2mm solid var(--intern); padding: 4mm 5mm; margin: 0 0 4mm; break-inside: avoid; }
+.verdict .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 2mm; }
+.verdict .v { font-weight: 700; font-size: 11pt; }
+
+/* Sensitivity-Marken (nur intern erlaubt) */
+.sens { display: inline-block; border-radius: 1mm; padding: .2mm 1.4mm; font-size: 6.8pt; font-weight: 700;
+        letter-spacing: .04em; text-transform: uppercase; vertical-align: 1pt; white-space: nowrap; }
+.sens.public { color: var(--public-t); background: var(--public-b); }
+.sens.internal { color: var(--internal-t); background: var(--internal-b); }
+.sens.confidential { color: var(--intern); background: var(--intern-bg); }
+.sens.confidential::before { content: "🔒 "; font-size: .9em; }
+
+/* „Darf nicht zum Kunden“ */
+.dontshare { border: .75pt solid var(--intern); background: #FFF8F7; padding: 4mm 5mm; margin: 3mm 0; break-inside: avoid; }
+.dontshare h3 { color: var(--intern); }
+.dontshare li { margin-bottom: 1.2mm; }
+
+/* Status in Freigaben */
+.st { display: inline-block; border-radius: 1mm; padding: .3mm 1.6mm; font-size: 7.4pt; font-weight: 600; white-space: nowrap; }
+.st.open { color: var(--partly-t); background: var(--partly-b); }
+.st.done { color: var(--met-t); background: var(--met-b); }
+
+/* Fußzeile intern: keine Pflichtangaben, nur Einstufung + Seite */
+.intern-foot { border-top: .75pt solid var(--border); padding-top: 2.5mm; display: flex; justify-content: space-between;
+               font-size: 7pt; color: var(--muted); }
+.intern-foot strong { color: var(--intern); }
+code.ref { font-family: var(--mono); font-size: 7.4pt; color: var(--text); }
+
+/* ---------- Interne Fassung des Angebots : Angebot + hervorgehobene Zusatzinfos ---------- */
+.page.intern.letter { display: block; }
+.page.intern.letter .intern-band { position: absolute; top: 0; left: 0; right: 0; }
+.page.intern.letter .sender-mark { top: 16mm; }
+.page.intern.letter .logo { top: 14mm; }
+.inote { background: #FFF5F3; border-left: 1mm solid var(--intern); padding: 2.2mm 3.5mm; margin: 2mm 0 3mm;
+         font-size: 8.2pt; line-height: 1.45; color: #5A1A12; break-inside: avoid; }
+.inote .tag, tr.inote-row .tag { display: inline-block; font-size: 6.6pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+              color: #fff; background: var(--intern); border-radius: .8mm; padding: .2mm 1.3mm; margin-right: 1.5mm; vertical-align: 1pt; }
+table.t tr.inote-row td { background: #FFF5F3; color: #5A1A12; font-size: 7.9pt; padding-top: 1.3mm; padding-bottom: 1.3mm;
+                          border-bottom: .5pt solid #F3C9C3; }
+table.t tr.inote-row td:first-child { border-left: 1mm solid var(--intern); }
+.appendix-title { font-size: 15pt; font-weight: 700; color: var(--intern); margin: 0 0 1mm; }
+.appendix-sub { color: var(--muted); margin: 0 0 4mm; font-size: 9pt; }
+.page.intern h2 { margin-top: 5mm; }

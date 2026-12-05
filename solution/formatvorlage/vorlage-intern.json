@@ -1,0 +1,270 @@
+{
+  "id": "intern",
+  "name": "Interne Fassung",
+  "description": "Interne Fassung des Angebotsschreibens: exakt dasselbe Angebot wie für den Kunden – gleiche Seiten, gleiche Positionen, gleiche Preise –, ergänzt um rot hervorgehobene interne Hinweise direkt an der passenden Stelle und einen internen Anhang. Auf jeder Seite unverwechselbar als intern gekennzeichnet (rotes Band, Wasserzeichen „INTERN“, Fußzeile „Vertraulich“).",
+  "version": "2.0",
+  "applies_to": "Interne Fassung des Angebotsschreibens: Vorschau, HTML- und PDF-Export. Nie für das Kundenangebot. Die Agenten-Dateien B.md und C.md werden in der App angezeigt, nicht mit dieser Vorlage gedruckt.",
+  "extends": "kunde",
+  "_extends_note": "Grundlage ist das komplette Kundenangebot nach Vorlage „kunde“ mit denselben Variablen und Daten. Die interne Fassung rendert dieselbe Dokument-Komponente und schaltet nur die internen Ebenen dazu: Band, Wasserzeichen, Hinweise, Anhang, interne Fußzeile. Ändert der Vertriebler etwas am Angebot, ist die interne Fassung automatisch gleich.",
+  "colors": {
+    "intern": "#B42318",
+    "intern_background": "#FDECEA",
+    "sensitivity": {
+      "public": {
+        "text": "#57606A",
+        "background": "#F1F3F5",
+        "label": "public"
+      },
+      "internal": {
+        "text": "#2F4B8A",
+        "background": "#E9EEF8",
+        "label": "internal"
+      },
+      "confidential": {
+        "text": "#B42318",
+        "background": "#FDECEA",
+        "label": "confidential",
+        "symbol": "🔒"
+      }
+    },
+    "approval_status": {
+      "open": {
+        "text": "#8A5A00",
+        "background": "#FFF4D6",
+        "label": "offen"
+      },
+      "done": {
+        "text": "#1A7F37",
+        "background": "#E8F5EC",
+        "label": "erteilt"
+      }
+    },
+    "_contrast_check": "Alle Text/Hintergrund-Paare erfüllen WCAG AA (mind. 4.5:1)."
+  },
+  "classification_band": {
+    "show_on_every_page": true,
+    "position": "ganz oben, volle Seitenbreite; auf der Briefseite rücken Absender und Logo nach unten (Absender 16 mm, Logo 14 mm von oben)",
+    "background": "intern",
+    "text_color": "#FFFFFF",
+    "left": "Interne Fassung – nicht an Kunden weitergeben",
+    "right": "Stand {note.datum} · Version {note.version}",
+    "style": {
+      "size": 7.5,
+      "weight": 700,
+      "tracking": 0.12,
+      "case": "upper"
+    },
+    "padding_mm": [
+      2.2,
+      20,
+      2.2,
+      25
+    ]
+  },
+  "watermark": {
+    "text": "INTERN",
+    "size_pt": 120,
+    "weight": 800,
+    "rotation_deg": -35,
+    "color": "intern",
+    "opacity": 0.045,
+    "show_on_every_page": true
+  },
+  "annotations": {
+    "_note": "Interne Hinweise stehen genau dort, wo sie zum Angebot gehören. Sie sind immer rot hervorgehoben und beginnen mit dem Etikett „INTERN“. Gibt es zu einer Stelle keinen Hinweis, wird nichts eingefügt.",
+    "style": {
+      "box": {
+        "background": "#FFF5F3",
+        "border_left": "1 mm intern",
+        "text_color": "#5A1A12",
+        "size": 8.2,
+        "padding_mm": [
+          2.2,
+          3.5
+        ]
+      },
+      "table_row": {
+        "background": "#FFF5F3",
+        "border_left": "1 mm intern",
+        "text_color": "#5A1A12",
+        "size": 7.9,
+        "spans_all_columns": true
+      },
+      "tag": {
+        "text": "Intern",
+        "background": "intern",
+        "color": "#FFFFFF",
+        "size": 6.6,
+        "weight": 700,
+        "case": "upper"
+      },
+      "sensitivity_badge": "am Ende des Hinweises, Farben aus colors.sensitivity"
+    },
+    "positions": [
+      {
+        "where": "nach der Anrede (vor dem Einleitungstext)",
+        "type": "box",
+        "source": "note.kunde_kontakt",
+        "inhalt": "Wer entscheidet und unterschreibt, worauf die Personen achten"
+      },
+      {
+        "where": "nach der letzten Position jeder Gruppe (Los) in der Preistabelle",
+        "type": "table_row",
+        "source": "note.gruppen[gruppe].text",
+        "inhalt": "Kosten, Marge, Rate-Band, Engpässe, Nachlass-Spielraum der Gruppe"
+      },
+      {
+        "where": "direkt nach den Summen",
+        "type": "box",
+        "source": "note.preis",
+        "inhalt": "Gesamtkosten, Gesamtmarge, nötige Freigaben"
+      },
+      {
+        "where": "nach den Bedingungen (optional)",
+        "type": "box",
+        "source": "note.bedingungen",
+        "inhalt": "Abweichungen, Verhandlungsspielraum bei Zahlung oder Laufzeit"
+      }
+    ]
+  },
+  "appendix": {
+    "starts_on_new_page": true,
+    "title": "Interner Anhang",
+    "subtitle": "Nur für Vertrieb, Deal Desk und Bid-Team · Verteiler: {note.verteiler}",
+    "title_color": "intern",
+    "parts": [
+      {
+        "part": "verdict_box",
+        "label": "Kurzfazit",
+        "fields": [
+          {
+            "label": "Empfehlung",
+            "source": "note.empfehlung"
+          },
+          {
+            "label": "Gewinnchance",
+            "source": "note.gewinnchance"
+          },
+          {
+            "label": "Nötige Freigabe",
+            "source": "note.hoechste_freigabe"
+          }
+        ],
+        "border_left": "1.2 mm intern"
+      },
+      {
+        "part": "approvals_table",
+        "title": "Freigaben",
+        "source": "approvals[]",
+        "columns": [
+          "Freigabe",
+          "Grund",
+          "Zuständig",
+          "Frist",
+          "Status"
+        ],
+        "status_badge": "colors.approval_status"
+      },
+      {
+        "part": "list",
+        "title": "Risiken und Taktik",
+        "source": "note.risiken[] {text, sensitivity}"
+      },
+      {
+        "part": "do_not_share_box",
+        "title": "Darf nicht zum Kunden",
+        "symbol": "🔒",
+        "border": "0.75 pt intern",
+        "background": "#FFF8F7",
+        "source": "note.nicht_weitergeben[]",
+        "fixed_first_item": "Alle rot markierten Hinweise in diesem Dokument"
+      },
+      {
+        "part": "sources_table",
+        "title": "Quellen",
+        "source": "quellen[]",
+        "columns": [
+          "Quelle (ref)",
+          "Einstufung"
+        ],
+        "ref_font": "mono"
+      }
+    ]
+  },
+  "document_structure": [
+    {
+      "part": "Kundenangebot",
+      "source": "Vorlage „kunde“, document_structure – unverändert, inklusive Briefseite, Positionen, Summen, Bedingungen, Grußformel und Auftragserteilung"
+    },
+    {
+      "part": "annotations",
+      "note": "an den Stellen aus annotations.positions"
+    },
+    {
+      "part": "appendix",
+      "note": "beginnt auf einer neuen Seite, damit er sich beim Ausdruck abtrennen lässt"
+    }
+  ],
+  "running_header": {
+    "left": {
+      "type": "logo"
+    },
+    "right": [
+      "Angebot {angebot.nummer} vom {angebot.datum}",
+      "{kunde.firma}"
+    ]
+  },
+  "footer": {
+    "left": "Vertraulich · nur für den internen Gebrauch · {angebot.nummer}",
+    "left_highlight": "Vertraulich",
+    "right": "Seite {page} von {pages}",
+    "legal_data": false,
+    "_note": "Ersetzt die Pflichtangaben-Fußzeile des Kundenangebots auf allen Seiten, auch auf der Briefseite. Keine Bankdaten – das Dokument verlässt das Unternehmen nicht."
+  },
+  "pagination": "Seitenumbrüche entstehen automatisch. Durch die Hinweise kann die interne Fassung mehr Seiten haben als das Kundenangebot. Hinweise und Tabellenzeilen werden nicht zerteilt.",
+  "variables": {
+    "_note": "Alle Variablen der Vorlage „kunde“ gelten unverändert. Dazu kommen nur diese internen Felder aus dem Formularbereich „Intern“ des Entwurfs. Leere Felder werden samt Hinweis weggelassen.",
+    "note.datum": {
+      "quelle": "automatisch: Datum der letzten Änderung des Entwurfs"
+    },
+    "note.version": {
+      "quelle": "automatisch: Zähler, steigt bei jedem Export"
+    },
+    "note.verteiler": {
+      "quelle": "Entwurf, Bereich Intern"
+    },
+    "note.kunde_kontakt": {
+      "quelle": "Entwurf, Bereich Intern: Hinweis zum Ansprechpartner"
+    },
+    "note.gruppen[gruppe].kosten": {
+      "quelle": "Entwurf, Bereich Intern: interne Kosten je Gruppe"
+    },
+    "note.gruppen[gruppe].marge": {
+      "quelle": "berechnet: 1 − Kosten / Netto der Gruppe"
+    },
+    "note.gruppen[gruppe].text": {
+      "quelle": "Entwurf, Bereich Intern: Hinweis je Gruppe; Standard: „{gruppe}: Kosten {kosten} · Marge {marge}“"
+    },
+    "note.preis": {
+      "quelle": "Entwurf, Bereich Intern: Hinweis zum Preis; Gesamtkosten und Gesamtmarge werden berechnet vorangestellt"
+    },
+    "note.bedingungen": {
+      "quelle": "Entwurf, Bereich Intern: Hinweis zu den Bedingungen (optional)"
+    },
+    "note.empfehlung / note.gewinnchance / note.hoechste_freigabe": {
+      "quelle": "Entwurf, Bereich Intern: Kurzfazit"
+    },
+    "note.risiken[]": {
+      "quelle": "Entwurf, Bereich Intern: Risiken (Text, optional ref und Einstufung)"
+    },
+    "note.nicht_weitergeben[]": {
+      "quelle": "Entwurf, Bereich Intern: „Darf nicht zum Kunden“"
+    },
+    "approvals[]": {
+      "quelle": "Entwurf, Bereich Intern: Freigaben (Name, Grund, Zuständig, Frist, Status)"
+    },
+    "quellen[]": {
+      "quelle": "Entwurf, Bereich Intern: Quellen (ref + Einstufung), auswählbar aus der geladenen C.md"
+    }
+  }
+}

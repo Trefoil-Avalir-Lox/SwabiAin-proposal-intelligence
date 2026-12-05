@@ -1,0 +1,157 @@
+/* Formatvorlage „Standard“ – Layout für Kundenangebote (A4, angelehnt an DIN 5008 Form B).
+   Gemeinsame Grundlage für vorschau-standard.html und beispiel-angebot.html.
+   Alle Werte entsprechen vorlage-standard.json. */
+
+@page { size: A4; margin: 0; }
+
+:root {
+  --primary: #0F2A47;      /* Hauptfarbe: Titel, Summenzeile, Linien */
+  --accent: #1F5FBF;       /* Akzent: Fußnotenziffern, Balken, Links */
+  --text: #1D2430;
+  --muted: #5B6472;
+  --bg: #FFFFFF;
+  --surface: #F3F5F8;      /* Tabellenkopf, Boxen */
+  --border: #DCE1E8;
+  --met-t: #1A7F37; --met-b: #E8F5EC;
+  --partly-t: #8A5A00; --partly-b: #FFF4D6;
+  --not-t: #57606A; --not-b: #F1F3F5;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --m-left: 25mm; --m-right: 20mm;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #D9DDE3; font-family: var(--sans); color: var(--text);
+       font-size: 10pt; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* ---------- Seite ---------- */
+.page { width: 210mm; height: 297mm; margin: 12mm auto; background: var(--bg); position: relative;
+        box-shadow: 0 6px 24px rgba(15,42,71,.18); overflow: hidden;
+        display: grid; grid-template-rows: auto 1fr auto; }
+@media print {
+  body { background: none; }
+  .page { margin: 0; box-shadow: none; break-after: page; }
+  .page:last-child { break-after: auto; }
+}
+
+/* ---------- Seite 1: Anschreiben (Briefbogen) ---------- */
+.letter { display: block; }
+.letter .logo { position: absolute; top: 12mm; right: var(--m-right); height: 16mm; }
+.letter .sender-mark { position: absolute; top: 14mm; left: var(--m-left); font-size: 8pt; line-height: 1.35; color: var(--muted); }
+.letter .sender-mark strong { color: var(--text); font-size: 9pt; }
+.fold { position: absolute; left: 5mm; width: 3mm; border-top: .5pt solid #C9CED6; }
+.fold.f1 { top: 105mm; } .fold.hole { top: 148.5mm; width: 6mm; } .fold.f2 { top: 210mm; }
+.address { position: absolute; top: 45mm; left: 20mm; width: 85mm; height: 45mm; padding-left: 5mm; }
+.return-line { font-size: 7pt; color: var(--muted); border-bottom: .5pt solid var(--border); padding-bottom: 1mm; margin: 5mm 0 3mm; white-space: nowrap; overflow: hidden; }
+.recipient { font-size: 10pt; line-height: 1.4; }
+.info { position: absolute; top: 50mm; left: 120mm; width: 70mm; font-size: 8pt; line-height: 1.55; }
+.info table { width: 100%; border-collapse: collapse; }
+.info td { padding: 0; vertical-align: top; }
+.info td:first-child { color: var(--muted); padding-right: 2mm; white-space: nowrap; }
+.info td:last-child { text-align: right; font-weight: 500; }
+.info .sep td { padding-top: 2mm; }
+.letter-body { position: absolute; top: 98mm; left: var(--m-left); right: var(--m-right); bottom: 34mm; overflow: hidden; }
+.subject { font-size: 11pt; font-weight: 700; line-height: 1.35; margin: 0 0 6mm; }
+.letter-body p { margin: 0 0 3mm; }
+.summary-box { margin: 4mm 0 5mm; background: var(--surface);
+               padding: 3.5mm 4mm; display: grid; grid-template-columns: repeat(4, auto); gap: 1mm 8mm; justify-content: start; }
+.summary-box .k { font-size: 7.5pt; color: var(--muted); }
+.summary-box .v { font-weight: 600; }
+.signature { margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.signature .line { height: 9mm; }
+.signature .name { border-top: .5pt solid var(--muted); padding-top: 1mm; font-size: 8.5pt; }
+.signature .role { font-size: 8pt; color: var(--muted); }
+.enclosures { margin-top: 5mm; font-size: 8.5pt; color: var(--muted); }
+.letter .legal { position: absolute; left: var(--m-left); right: var(--m-right); bottom: 10mm; }
+
+/* ---------- Folgeseiten ---------- */
+.head { margin: 0 var(--m-right) 0 var(--m-left); padding: 10mm 0 2.5mm; border-bottom: .75pt solid var(--border);
+        display: flex; justify-content: space-between; align-items: flex-end; font-size: 7.5pt; color: var(--muted); }
+.head img { height: 8mm; }
+.head .ref { text-align: right; line-height: 1.4; }
+.body { padding: 8mm var(--m-right) 4mm var(--m-left); overflow: hidden; display: flex; flex-direction: column; }
+.foot { margin: 0 var(--m-right) 0 var(--m-left); padding: 0 0 10mm; }
+
+/* Pflichtangaben-Fußzeile (jede Seite) */
+.legal { border-top: .75pt solid var(--border); padding-top: 2.5mm; display: grid;
+         grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1mm 4mm;
+         font-size: 6.6pt; line-height: 1.45; color: var(--muted); white-space: nowrap; }
+.legal strong { color: var(--text); font-weight: 600; }
+.legal .pg { grid-column: 1 / -1; order: -1; text-align: right; color: var(--text); font-weight: 600; font-size: 7.5pt; }
+
+/* ---------- Typografie ---------- */
+.doc-title { font-size: 22pt; font-weight: 700; line-height: 1.12; letter-spacing: -.015em; color: var(--primary); margin: 0 0 2mm; }
+.doc-sub { font-size: 11pt; color: var(--muted); margin: 0 0 5mm; }
+h1 { font-size: 15pt; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--primary); margin: 0 0 4mm; break-after: avoid; }
+h1 .num { color: var(--muted); font-weight: 600; margin-right: 2.5mm; }
+h2 { font-size: 11.5pt; font-weight: 600; line-height: 1.3; margin: 6mm 0 2mm; break-after: avoid; }
+h3 { font-size: 10pt; font-weight: 600; margin: 0 0 1mm; }
+p { margin: 0 0 2.8mm; orphans: 3; widows: 3; }
+.lead { font-size: 11pt; line-height: 1.5; }
+.small { font-size: 8.5pt; color: var(--muted); }
+sup.fn { color: var(--accent); font-size: .68em; font-weight: 700; margin-left: .4pt; }
+ul { margin: 0 0 3mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
+.placeholder { color: var(--accent); font-family: var(--mono); font-size: .88em; }
+
+/* ---------- Bausteine ---------- */
+.commitment { border-left: 1mm solid var(--primary); background: var(--surface);
+              padding: 5mm 6mm; margin: 4mm 0; break-inside: avoid; }
+.commitment .label, .label { font-size: 7pt; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.commitment .text { font-size: 12.5pt; font-weight: 600; line-height: 1.4; color: var(--primary); margin-top: 1.5mm; }
+.callout { background: var(--surface); padding: 4mm 5mm; margin: 3mm 0; break-inside: avoid; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.card { border: .75pt solid var(--border); padding: 4mm; font-size: 8.8pt; line-height: 1.45; break-inside: avoid; }
+.card .label { margin-top: 2mm; }
+.toc { width: 100%; border-collapse: collapse; margin: 2mm 0 6mm; font-size: 9.5pt; }
+.toc td { padding: 1.1mm 0; border-bottom: .5pt dotted var(--border); }
+.toc td:first-child { width: 9mm; color: var(--accent); font-weight: 600; }
+.toc td:last-child { text-align: right; width: 12mm; color: var(--muted); }
+.footnotes { margin-top: auto; padding-top: 2mm; font-size: 7pt; line-height: 1.4; color: var(--muted); }
+.footnotes::before { content: ""; display: block; width: 20mm; border-top: .75pt solid var(--border); margin-bottom: 1.5mm; }
+.footnotes code { font-family: var(--mono); font-size: 6.6pt; }
+
+/* ---------- Tabellen ---------- */
+table.t { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.38; margin: 1mm 0 3mm; }
+table.t thead { display: table-header-group; }
+table.t th { background: var(--surface); color: var(--text); font-size: 7.2pt; font-weight: 700; letter-spacing: .04em;
+             text-transform: uppercase; text-align: left; padding: 1.8mm 2.2mm; border-bottom: .75pt solid var(--primary); }
+table.t td { padding: 1.7mm 2.2mm; border-bottom: .5pt solid var(--border); vertical-align: top; }
+table.t tr { break-inside: avoid; }
+table.t .r { text-align: right; white-space: nowrap; }
+table.t .c { text-align: center; }
+table.t tr.group td { background: #FAFBFC; font-weight: 700; color: var(--primary); padding-top: 2.2mm; }
+table.t tr.subtotal td { font-weight: 600; border-bottom: .75pt solid var(--muted); }
+.totals { margin-left: auto; width: 82mm; border-collapse: collapse; font-size: 9pt; }
+.totals td { padding: 1.2mm 2.2mm; }
+.totals td:last-child { text-align: right; white-space: nowrap; }
+.totals tr.grand td { border-top: .75pt solid var(--primary); border-bottom: 2pt double var(--primary);
+                      font-weight: 700; font-size: 10.5pt; color: var(--primary); padding-top: 2mm; }
+.badge { display: inline-block; border-radius: 1mm; padding: .4mm 1.6mm; font-size: 7.6pt; font-weight: 600; white-space: nowrap; }
+.met { color: var(--met-t); background: var(--met-b); }
+.partly { color: var(--partly-t); background: var(--partly-b); }
+.not { color: var(--not-t); background: var(--not-b); }
+
+/* Annahmeerklärung */
+.acceptance { border: .75pt solid var(--border); padding: 5mm 6mm; margin-top: 5mm; break-inside: avoid; }
+.acceptance h3 { color: var(--primary); font-size: 11pt; margin-bottom: 2mm; }
+.acceptance .fields { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8mm; margin-top: 12mm; }
+.acceptance .fields div { border-top: .5pt solid var(--muted); padding-top: 1mm; font-size: 7.5pt; color: var(--muted); }
+
+/* ---------- Schlankes Angebot (v3) ---------- */
+.offer-title { font-size: 16pt; font-weight: 700; letter-spacing: -.01em; color: var(--primary); margin: 0 0 1mm; }
+.offer-subject { font-size: 10.5pt; font-weight: 600; margin: 0 0 6mm; }
+table.t td .pos-title { font-weight: 600; }
+table.t td .pos-desc { color: var(--muted); font-size: 8.2pt; line-height: 1.4; margin-top: .6mm; }
+.carry { font-size: 8pt; color: var(--muted); text-align: right; margin: -1mm 0 0; }
+.terms { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6mm 0 4mm; }
+.terms td { padding: 1.2mm 0; vertical-align: top; }
+.terms td:first-child { width: 42mm; color: var(--muted); }
+.closing { margin-top: 5mm; break-inside: avoid; }
+.closing .sig-name { margin-top: 10mm; font-weight: 600; }
+.closing .sig-role { font-size: 8.5pt; color: var(--muted); }
+.acceptance.slim { margin-top: 8mm; padding: 4mm 5mm; }
+.acceptance.slim .fields { margin-top: 10mm; }
+.body.letter-cont { padding-top: 0; }
