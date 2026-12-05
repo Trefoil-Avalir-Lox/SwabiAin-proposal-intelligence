@@ -18,7 +18,9 @@ Changes to bundle files or the registry are picked up automatically on the next 
 .venv/bin/uvicorn server.api:app --host 127.0.0.1 --port 8000
 curl 'localhost:8000/api/bundles?persona=delphine'
 ```
-Also available: `GET /api/selection?persona=` (current selection).
+Also available: `GET /api/selection?persona=` (current selection),
+`GET /api/preferences?persona=` and `PUT /api/preferences` with `{persona, language}`
+(UI language switch; languages in `config/preferences.yaml`, default `de`).
 `POST /api/reindex?persona=<id>` rebuilds the index and reports visible concept
 counts for that persona.
 The UI simulates login through the `persona` parameter. Local processes on the
@@ -40,13 +42,18 @@ On macOS and Linux, use `.venv/bin/python`. The launcher gives each persona
 its own OpenCode config and session store and starts a standalone instance.
 The MCP subprocess requires a registered `PI_WORKSPACE` and uses the same
 SQLite index as REST. The agent can read `input/` and write `output/` within
-its workspace. The launcher installs the `bid-builder` skill when it is
-present in the template. Use a fresh workspace for each demo persona.
+its workspace. The launcher installs the skills from the template:
+`proposal-strategy` (recommendation, USPs, strategy in chat; T3) and `bid-builder`
+(A/B/C proposal with decomposition, evidence ledger and guard; T5). Use a fresh workspace for each demo persona.
 
 Tools: `search(query, limit=8, bundles?)`, `open_concept(bundle, id)`, `get_links(bundle, id)`,
 `get_bundle_index(bundle, folder?)`, `list_bundles()`, `suggest_bundles(topic)`,
-`select_bundles(bundles, mode=add|remove|replace)`, `check_output(file, audience=customer|internal)`
-(final check of a document in the workspace's `output/`; rules in `config/output_rules.yaml`).
+`select_bundles(bundles, mode=add|remove|replace)`, `get_preferences()` (UI language and the user's
+own name/role/team), `check_decomposition(file, request)` (agent's decomposition vs. the target read
+from the request in `input/`), `check_output(file, audience=customer|internal, decomposition?)`
+(final check of a document in the workspace's `output/`: invented sources, sensitivity per audience,
+copied text, template placeholders and, with a decomposition, every requirement ID answered;
+rules in `config/output_rules.yaml`).
 Every result carries `ref` = `bundle:concept-id` for citations. Hidden or unselected concepts return
 the same `not_found` as non-existent ones.
 
@@ -72,6 +79,7 @@ SQLite `access_log` table for local audit.
 ```bash
 .venv/bin/python -m pytest -q tests                # T1 acceptance, REST, MCP stdio, auto-reindex
 .venv/bin/python tests/t1_evidence.py delphine     # -> evidence/T1/search-quality.md
-.venv/bin/python tests/check_output.py output/A.html --audience customer --persona delphine  # exit 1 on errors
+.venv/bin/python tests/check_output.py output/A.html --audience customer --persona delphine     --decomposition output/01-decomposition.json                                 # exit 1 on errors
+.venv/bin/python tests/check_decomposition.py output/01-decomposition.json --request input/rfp.md
 ```
 Env: `PI_DB` (default `solution/data/pi.db`), `PI_BUNDLES_YAML`, `PI_REINDEX_INTERVAL` (s, default 1).

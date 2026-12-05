@@ -211,7 +211,7 @@ def test_mcp_tool_listed_and_path_guarded(indexed, roles):
             async with ClientSession(r, w) as s:
                 await s.initialize()
                 tools = {t.name: t for t in (await s.list_tools()).tools}
-                assert set(tools["check_output"].input_schema["properties"]) == {"file", "audience"}
+                assert set(tools["check_output"].input_schema["properties"]) == {"file", "audience", "decomposition"}
                 return _payload(await s.call_tool("check_output", {"file": "../../config/policy.yaml"}))
 
     assert asyncio.run(run())["error"] == "path_not_allowed"

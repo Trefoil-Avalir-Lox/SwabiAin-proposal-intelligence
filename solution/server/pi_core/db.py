@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS selection (persona TEXT NOT NULL, bundle TEXT NOT NULL,
     PRIMARY KEY (persona, bundle));
 CREATE TABLE IF NOT EXISTS selection_meta (persona TEXT PRIMARY KEY, updated_at REAL);
+-- user preferences per persona (state.py), e.g. output language
+CREATE TABLE IF NOT EXISTS preferences (persona TEXT PRIMARY KEY, language TEXT, updated_at REAL);
 CREATE TABLE IF NOT EXISTS access_log (
     seq INTEGER PRIMARY KEY AUTOINCREMENT,
     ts TEXT NOT NULL,

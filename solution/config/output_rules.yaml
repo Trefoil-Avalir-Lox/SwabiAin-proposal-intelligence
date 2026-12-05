@@ -18,3 +18,8 @@ audiences:
     description: 3C-internal documents, e.g. the bid note (B) and the source map (C).
     allowed_sensitivity: [public, internal, confidential]
     copy_check_sensitivity: []
+
+# Regular expressions for template placeholders that must not remain in a finished document.
+placeholder_patterns:
+  - '\{\{[^{}\n]{0,80}\}\}'
+  - '\bTODO\b'
