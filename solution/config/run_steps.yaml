@@ -1,0 +1,20 @@
+# Progress of an agent run, shown in the UI (GET /api/run).
+# A step is done when its file exists in the workspace's output/ folder and is not empty.
+# The files match the step files written by the bid-builder skill
+# (workspaces/_template/.opencode/skills/bid-builder/SKILL.md); a test keeps the two in sync.
+# `check: true` = done when every document below passes check_output.
+steps:
+  - {id: scope, title: Selection checked, file: 00-scope.md}
+  - {id: decomposition, title: Request decomposed, file: 01-decomposition.json}
+  - {id: evidence, title: Evidence collected, file: 02-evidence.md}
+  - {id: solution, title: Solution, price and approvals, file: 03-solution.md}
+  - {id: source_map, title: Source map written, file: C.md}
+  - {id: internal_note, title: Internal note written, file: B.md}
+  - {id: customer_document, title: Customer document written, file: A.html}
+  - {id: check, title: Check passed, check: true}
+
+# Final documents and the audience check_output uses for each.
+documents:
+  - {file: A.html, audience: customer, decomposition: 01-decomposition.json}
+  - {file: B.md, audience: internal}
+  - {file: C.md, audience: internal, decomposition: 01-decomposition.json}

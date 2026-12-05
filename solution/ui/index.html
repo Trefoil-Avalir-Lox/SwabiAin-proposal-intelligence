@@ -225,7 +225,7 @@ async function openRef(ref) {
   const d = $("#drawer"); d.classList.remove("hidden"); d.innerHTML = `<p class="meta">Lade ${esc(ref)} …</p>`;
   try {
     if (!S.bundlesCache) S.bundlesCache = await api(`/api/bundles?${q()}`);
-    const c = await api(`/api/concept?${q("ref=" + encodeURIComponent(ref))}`);
+    const c = await api(`/api/ui/concept?${q("ref=" + encodeURIComponent(ref))}`);
     const fm = c.frontmatter || {};
     d.innerHTML = `<div class="row" style="justify-content:space-between"><span class="badge muted">${esc(c.bundle)}</span><button class="btn ghost" id="dclose">Schließen</button></div>
       <h2 style="margin-top:12px">${esc(c.title)}</h2>
@@ -466,7 +466,7 @@ async function viewGenerate() {
   };
   $("#stop").onclick = async e => {
     if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Wirklich abbrechen?"; e.target.classList.replace("ghost", "secondary"); return; }
-    await api(`/api/run/stop?${q()}`, { method: "POST" }).catch(fail); toast("Erstellung abgebrochen");
+    await api(`/api/ui/run/stop?${q()}`, { method: "POST" }).catch(fail); toast("Erstellung abgebrochen");
     e.target.textContent = "Abbrechen"; delete e.target.dataset.sure; pollRun();
   };
   pollRun();
@@ -475,7 +475,7 @@ function pollRun() {
   clearInterval(S.poll);
   const tick = async () => {
     if (S.view !== "generate") return clearInterval(S.poll);
-    const r = await api(`/api/run?${q()}`).catch(() => null); if (!r) return;
+    const r = await api(`/api/ui/run?${q()}`).catch(() => null); if (!r) return;
     const text = r.log_tail + " " + r.outputs.map(o => o.name).join(" ");
     let reached = 0; STEPS.forEach((s, i) => { if (s[1].test(text)) reached = i + 1; });
     if (r.state === "done") reached = STEPS.length;
@@ -529,7 +529,7 @@ function download(name, content, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function viewResult() {
-  const files = await api(`/api/outputs?${q()}`);
+  const files = await api(`/api/ui/outputs?${q()}`);
   if (!S.bundlesCache) S.bundlesCache = await api(`/api/bundles?${q()}`);
   if (!files.length) { $("#app").innerHTML = `<h2>Angebot</h2><p class="sub">Noch keine Dokumente im Workspace. Starte die Erstellung.</p><button class="btn" onclick="go('generate')">Zur Erstellung</button>`; return; }
   const order = Object.keys(DOC_LABEL); files.sort((a, b) => (order.indexOf(a.name) + 1 || 99) - (order.indexOf(b.name) + 1 || 99));
@@ -587,7 +587,7 @@ async function viewResult() {
   const resetExport = () => { $("#dl").disabled = true; const p = $("#pdf"); if (p) p.disabled = true; $("#confirmRow").classList.add("hidden"); $("#confirm").checked = false; };
   $("#check").onclick = async () => {
     await api(url.split("?")[0], { method: "PUT", body: { persona: S.persona.id, content: getContent() } }).catch(fail);
-    const r = await api(`/api/check?${q("file=" + encodeURIComponent(name))}`, { method: "POST" }).catch(fail); if (!r) return;
+    const r = await api(`/api/ui/check?${q("file=" + encodeURIComponent(name))}`, { method: "POST" }).catch(fail); if (!r) return;
     const f = (r.files || [])[0] || {}; const errs = f.errors || [], warns = f.warnings || [];
     const line = x => esc(typeof x === "string" ? x : [x.type || x.code, x.id, x.message || x.detail, x.ref, x.line ? "Zeile " + x.line : ""].filter(Boolean).join(" · "));
     $("#findings").innerHTML = (r.error ? `<div class="finding e">${esc(r.error)}: ${esc(r.detail)}</div>` : "") +

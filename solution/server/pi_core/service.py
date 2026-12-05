@@ -385,26 +385,34 @@ def get_bundle_index(persona_id: str | None, bundle: str, folder: str = "") -> d
     return {"bundle": b, "folder": folder, "index": "\n".join(lines).strip()}
 
 
+def _team_contacts(text: str) -> list[dict]:
+    """People listed in a team concept: table rows `| Name | Role | Responsibility |` or bullets
+    `- **Name** – Role`. Text after redaction, so hidden links are already gone."""
+    out = []
+    for line in text.splitlines():
+        cells = [md.plain_text(c) for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if len(cells) >= 2 and cells[0] and not re.fullmatch(r":?-{2,}:?", cells[0]) and cells[0].lower() != "name":
+            out.append({"name": cells[0], "role": cells[1], "responsibility": cells[2] if len(cells) > 2 else ""})
+            continue
+        m = re.match(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*[–—-]\s*(.+)$", line)
+        if m:
+            out.append({"name": md.plain_text(m.group(1)), "role": md.plain_text(m.group(2)), "responsibility": ""})
+    return [c for c in out if c["name"]]
+
+
 def _owner_team(ctx: Ctx, b: Bundle, usable: set[int]) -> dict:
     if b.owner_team:
-        return {"owner_team": b.owner_team, "owner_lead": None}
+        return {"owner_team": b.owner_team, "owner_lead": None, "contacts": []}
     rows = ctx.conn.execute(
         "SELECT cid, id, title, body FROM concepts WHERE bundle=? AND type IN ('Team Directory','Account Team') "
         "ORDER BY id", (b.id,)).fetchall()
     for r in rows:
         if r["cid"] not in usable:
             continue
-        text = _redacted(ctx, b.id, r["id"])["body"]
-        lead = None
-        m = re.search(r"^\|(?!\s*-)(?!\s*Name\s*\|)\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|", text, re.M)
-        if m:
-            lead = f"{md.plain_text(m.group(1))} ({md.plain_text(m.group(2))})"
-        else:
-            m = re.search(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*[–—-]\s*(.+)$", text, re.M)
-            if m:
-                lead = f"{md.plain_text(m.group(1))} ({md.plain_text(m.group(2))})"
-        return {"owner_team": r["title"], "owner_lead": lead}
-    return {"owner_team": None, "owner_lead": None}
+        contacts = _team_contacts(_redacted(ctx, b.id, r["id"])["body"])
+        lead = f"{contacts[0]['name']} ({contacts[0]['role']})" if contacts else None
+        return {"owner_team": r["title"], "owner_lead": lead, "owner_ref": _ref(b.id, r["id"]), "contacts": contacts}
+    return {"owner_team": None, "owner_lead": None, "contacts": []}
 
 
 def _bundle_card(ctx: Ctx, b: Bundle, visible: set[int]) -> dict:
@@ -545,3 +553,59 @@ def select_bundles(persona_id: str | None, bundles: list[str], mode: str = "repl
         out["unknown"] = unknown
         out["available"] = sorted(ctx.registry)
     return out
+
+
+# ---------------------------------------------------------------- UI views (REST only)
+
+
+@_consistent_index
+def account_view(persona_id: str | None, bundle: str) -> dict:
+    """Customer situation for the UI: the persona's visible concepts of an account bundle,
+    grouped by top-level folder. Folder order and titles come from the bundle's root index.md.
+    Uses visibility only (not the agent's selection): the UI shows it before bundles are chosen."""
+    ctx = Ctx(persona_id)
+    b = ctx.resolve_bundle(bundle)
+    mine = sorted((c for c in ctx.visible_cids() if b and ctx.metas[c]["bundle"] == b),
+                  key=lambda c: ctx.metas[c]["id"])
+    if not ctx.persona or b is None or ctx.registry[b].group != "account" or not mine:
+        log_access(persona_id, "ui:account_view", bundle=bundle, decision="denied", reason="not_found")
+        return dict(NOT_FOUND)
+    order, titles = [], {}
+    idx = ctx.registry[b].path / "index.md"
+    if idx.is_file():
+        for item in md.parse_index(idx.read_text(encoding="utf-8")):
+            r = md.resolve_target("index", item["target"]) if item["kind"] == "entry" else None
+            if r and r[0] == "folder" and r[1] and "/" not in r[1]:
+                order.append(r[1])
+                titles[r[1]] = (item["title"], item["description"])
+    groups: dict[str, list[dict]] = {}
+    now = datetime.now(timezone.utc)
+    rows = {r["cid"]: r for r in ctx.conn.execute(
+        f"SELECT cid, description, stale_after FROM concepts WHERE cid IN ({','.join('?' * len(mine))})", mine)}
+    for cid in mine:
+        m = ctx.metas[cid]
+        folder = m["id"].split("/", 1)[0] if "/" in m["id"] else ""
+        groups.setdefault(folder, []).append({
+            "ref": _ref(b, m["id"]), "id": m["id"], "title": m["title"], "type": m["type"],
+            "content": rows[cid]["description"], "sensitivity": m["sensitivity"],
+            "stale": _is_stale(rows[cid]["stale_after"], now)})
+    sections = []
+    for folder in [f for f in order if f in groups] + sorted(f for f in groups if f not in order):
+        title, desc = titles.get(folder, (folder or ctx.registry[b].title or b, ""))
+        sections.append({"id": folder or "root", "title": title, "description": desc, "items": groups[folder]})
+    log_access(persona_id, "ui:account_view", bundle=b, decision="allowed")
+    return {"bundle_id": b, "title": ctx.registry[b].title or b, "sections": sections}
+
+
+def concept_card(persona_id: str | None, ref: str) -> dict:
+    """Compact concept metadata for UI tooltips (same visibility and selection as open_concept)."""
+    c = open_concept(persona_id, None, ref)
+    if "error" in c:
+        return c
+    fm = c["frontmatter"]
+    text = md.plain_text(c["body"])
+    return {"ref": c["ref"], "bundle": c["bundle"], "id": c["id"], "title": c["title"],
+            "type": fm.get("type"), "sensitivity": fm.get("sensitivity"), "owner": fm.get("owner"),
+            "maturity": fm.get("maturity"), "delivery_models": fm.get("delivery_models"),
+            "description": fm.get("description"), "stale": c["stale"],
+            "excerpt": text[:300] + ("…" if len(text) > 300 else "")}
