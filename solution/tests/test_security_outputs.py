@@ -158,3 +158,101 @@ def test_workspace_launcher_uses_the_generated_location(tmp_path, monkeypatch, r
         assert args == ["opencode", "--standalone", str(path)]
         assert kwargs["cwd"] == path
         assert Path(kwargs["env"]["OPENCODE_DB"]).is_relative_to(path)
+
+
+@pytest.fixture
+def resolution_bundle(tmp_path, monkeypatch, roles):
+    root = tmp_path / "bundles" / "example"
+    bundle = roles["bundle"]
+    registry = tmp_path / "bundles.yaml"
+    registry.write_text(
+        f"bundles_root: bundles\nbundles:\n  - id: {bundle}\n    path: example\n"
+        f"    group: account\n    account: {bundle.rsplit('/', 1)[-1]}\n",
+        encoding="utf-8",
+    )
+    (root / "glossary").mkdir(parents=True)
+    (root / "people").mkdir()
+    (root / "glossary" / "note.md").write_text(
+        """---
+title: Resolution note
+sensitivity: internal
+sources:
+  - public.md
+---
+Root source, [team folder](../people/), [team index](../people/index.md).
+Remark.[^pricing]
+
+[^pricing]: Internal estimate remark
+""",
+        encoding="utf-8",
+    )
+    # Same relative path as the root source, to catch relative-first resolution.
+    (root / "glossary" / "public.md").write_text(
+        "---\ntitle: Glossary public\nsensitivity: public\n---\nNear body.", encoding="utf-8")
+    (root / "public.md").write_text(
+        "---\ntitle: Public source\nsensitivity: public\n---\nPublic body.", encoding="utf-8")
+    # A concept named like the folder, to catch folder links resolved as concepts.
+    (root / "people.md").write_text(
+        "---\ntitle: People overview\nsensitivity: public\n---\nOverview.", encoding="utf-8")
+    (root / "people" / "pricing.md").write_text(
+        "---\ntitle: Pricing\nsensitivity: internal\naliases: [pricing]\n---\nPrivate pricing.",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("PI_DB", str(tmp_path / "index.db"))
+    monkeypatch.setenv("PI_BUNDLES_YAML", str(registry))
+    monkeypatch.setenv("PI_REINDEX_INTERVAL", "0")
+    return bundle
+
+
+def test_reference_resolution_is_explicit(resolution_bundle, roles):
+    bundle, foreign = resolution_bundle, roles["foreign"]
+    assert service.open_concept(foreign, bundle, "people/pricing") == service.NOT_FOUND
+    out = service.open_concept(foreign, bundle, "glossary/note")
+    conn = connect()
+    refs = {tuple(r) for r in conn.execute(
+        "SELECT kind, key, dst FROM refs WHERE bundle=? AND src='glossary/note'", (bundle,))}
+    # Frontmatter sources resolve from the bundle root, not next to the concept.
+    assert ("source", None, "public") in refs
+    # A footnote key that matches an alias is not a reference to that concept.
+    assert ("footnote", "pricing", None) in refs
+    assert "[^pricing]: Internal estimate remark" in out["body"]
+    # Explicit folder links never become links to a same-named concept.
+    targets = {r[0] for r in conn.execute(
+        "SELECT dst FROM links WHERE bundle=? AND src='glossary/note'", (bundle,))}
+    assert "people" not in targets
+    assert "team folder" not in out["body"] and "team index" not in out["body"]
+
+
+def test_read_calls_do_not_hold_the_write_lock(reference_bundle, roles):
+    import sqlite3
+    import threading
+
+    bundle, own = reference_bundle, roles["own"]
+    service.open_concept(own, bundle, "glossary/guide")  # build the index
+    result = {}
+    original = service._redacted
+
+    def probe(*args, **kwargs):
+        # While a read call is in progress, another connection must be able to write.
+        other = sqlite3.connect(str(connect().execute("PRAGMA database_list").fetchone()[2]), timeout=0)
+        try:
+            other.execute("BEGIN IMMEDIATE")
+            other.execute("ROLLBACK")
+            result["writable"] = True
+        except sqlite3.OperationalError:
+            result["writable"] = False
+        finally:
+            other.close()
+        return original(*args, **kwargs)
+
+    service._redacted = probe
+    try:
+        t = threading.Thread(target=service.open_concept, args=(own, bundle, "glossary/guide"))
+        t.start()
+        t.join(10)
+    finally:
+        service._redacted = original
+    assert result == {"writable": True}
+    rows = connect().execute(
+        "SELECT COUNT(*) FROM access_log WHERE persona=? AND tool='open_concept'", (own,)).fetchone()[0]
+    assert rows == 2
