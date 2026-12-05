@@ -97,6 +97,11 @@ from data you can see:
 Phrase it as "not documented in your bundles. Ask <name/team> (<ref>)". Never say or imply that
 someone "has access to" a specific document.
 
+**8. Check.** Before answering, check that every ref you cite came from a tool result. If the user
+wants the answer saved, write it to `output/strategy.md` and run
+`check_output(file="strategy.md", audience="internal")`. Use `audience="customer"` if it is meant
+for the customer. Fix every error and run it again until `ok` is true.
+
 ## Answer format
 
 ```
