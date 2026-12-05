@@ -20,6 +20,7 @@ from pydantic import BaseModel  # noqa: E402
 from starlette.exceptions import HTTPException as StarletteHTTPException  # noqa: E402
 
 from server.pi_core import indexer, log, policy, service, state  # noqa: E402
+from server.pi_core import workspace_files as wf  # noqa: E402
 from server.pi_core.db import connect, get_kv  # noqa: E402
 from server.pi_core.workspace import workspace_path  # noqa: E402
 
@@ -41,6 +42,11 @@ async def _http_exc(_: Request, exc: StarletteHTTPException):
     if isinstance(exc.detail, dict) and "error" in exc.detail:
         return _err(exc.status_code, exc.detail["error"], exc.detail.get("detail"))
     return _err(exc.status_code, "http_error", exc.detail)
+
+
+@app.exception_handler(wf.WorkspaceError)
+async def _workspace_exc(_: Request, exc: wf.WorkspaceError):
+    return _err(exc.status, exc.code, exc.detail)
 
 
 @app.exception_handler(RequestValidationError)
@@ -146,3 +152,108 @@ def health():
     indexer.ensure_fresh()
     at = get_kv(connect(), "indexed_at")
     return {"ok": True, "index_age": round(time.time() - float(at), 1) if at else None}
+
+
+# ---------------------------------------------------------------- workspace, request, outputs, checks
+# All bound to the persona's own workspace (input/ and output/ only). See workspace_files.py.
+
+
+def _or_404(result):
+    if isinstance(result, dict) and "error" in result:
+        raise HTTPException(404, {"error": result["error"], "detail": result.get("detail")})
+    return result
+
+
+class PersonaBody(BaseModel):
+    persona: str
+
+
+class FileBody(BaseModel):
+    persona: str
+    file: str
+    content: str
+
+
+class RequestBody(BaseModel):
+    persona: str
+    name: str
+    content: str
+
+
+class CheckBody(BaseModel):
+    persona: str
+    file: str
+    audience: str = "internal"
+    decomposition: str = ""
+
+
+@app.get("/api/workspace")
+def get_workspace(persona: str = Query(...)):
+    return wf.workspace_info(persona)
+
+
+@app.post("/api/workspace")
+def post_workspace(body: PersonaBody):
+    return wf.create_workspace(body.persona)
+
+
+@app.post("/api/request")
+def post_request(body: RequestBody):
+    return wf.upload_request(body.persona, body.name, body.content)
+
+
+@app.get("/api/requests")
+def get_requests(persona: str = Query(...)):
+    return wf.list_requests(persona)
+
+
+@app.get("/api/request")
+def get_request(persona: str = Query(...), file: str = Query(...)):
+    return wf.read_request(persona, file)
+
+
+@app.get("/api/outputs")
+def get_outputs(persona: str = Query(...)):
+    return wf.list_outputs(persona)
+
+
+@app.get("/api/output")
+def get_output(persona: str = Query(...), file: str = Query(...)):
+    return wf.read_output(persona, file)
+
+
+@app.put("/api/output")
+def put_output(body: FileBody):
+    return wf.write_output(body.persona, body.file, body.content)
+
+
+@app.post("/api/check")
+def post_check(body: CheckBody):
+    return wf.check_output(body.persona, body.file, body.audience, body.decomposition)
+
+
+@app.get("/api/decomposition")
+def get_decomposition(persona: str = Query(...), file: str = "", request: str = ""):
+    return wf.read_decomposition(persona, file, request)
+
+
+@app.get("/api/run")
+def get_run(persona: str = Query(...), check: bool = True):
+    return wf.run_status(persona, check)
+
+
+@app.get("/api/account-view")
+def get_account_view(persona: str = Query(...), bundle: str = Query(...)):
+    return _or_404(service.account_view(_persona_or_404(persona), bundle))
+
+
+@app.get("/api/concept")
+def get_concept(persona: str = Query(...), ref: str = Query(...)):
+    return _or_404(service.concept_card(_persona_or_404(persona), ref))
+
+
+@app.get("/api/search")
+def get_search(persona: str = Query(...), q: str = Query(..., min_length=1), limit: int = Query(8, ge=1, le=50),
+               bundles: str = ""):
+    scope = [b for b in bundles.split(",") if b.strip()] or None
+    return service.search(_persona_or_404(persona), q, limit, scope)
