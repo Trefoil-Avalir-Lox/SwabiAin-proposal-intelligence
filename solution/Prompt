@@ -1,0 +1,93 @@
+PROMPT 1 VON 3 – BASIS (NUR FUNKTION) – PROPOSAL INTELLIGENCE (für Lovable)
+==========================================================
+Baue eine Web-App „Proposal Intelligence“ für Vertriebler eines IT-Dienstleisters. Nur Frontend, kein Backend, kein Supabase. Der Login prüft nur gegen die Mock-Personas.
+
+Ziel dieser Version: Alle Funktionen schnell klickbar zum Testen. Gestaltung schlicht und sauber mit den Standard-Komponenten (shadcn/ui, Tailwind), ohne Animationen und ohne besondere Effekte. Das Design wird später in einem eigenen Schritt darübergelegt.
+
+HINTERGRUND: SPÄTERES BACKEND
+Das Backend ist ein Agent mit Wissens-Bundles. Es liefert später genau die Strukturen aus dem Datenmodell unten. Die Mock-Daten müssen diese Strukturen und Begriffe 1:1 abbilden (Feldnamen, Ref-Format, Sensitivity-Stufen), damit der Data-Service später ohne Umbau gegen die echten Aufrufe getauscht werden kann. Die Bundle-Funktionen des Backends heißen: list_bundles, suggest_bundles, select_bundles, search, open_concept, get_links, check_output. Lege im Data-Service gleichnamige Funktionen an, die vorerst aus den Mock-Dateien lesen.
+
+DAMIT DAS DESIGN SPÄTER EINFACH DRÜBERGELEGT WERDEN KANN
+- Alle Farben, Abstände, Radien und Schriftgrößen zentral als Design-Tokens (CSS-Variablen / Tailwind-Theme), nie direkt in Komponenten.
+- Wiederkehrende Elemente als eigene, wiederverwendbare Komponenten: Fortschrittsleiste, Kopfzeile, Bundle-Kachel, Ansprechpartner-Karte, Sensitivity-Marke (public / internal / confidential), Lücken-Markierung, Beleg-Tooltip, Intern-Kennzeichnung, Compliance-Status (met / partly / not met), Prüfergebnis, Statusmarke (erlaubt/gesperrt), Dialog.
+
+GRUNDREGEL: NICHTS HART CODIEREN
+- Alle Inhalte kommen aus Mock-Dateien (/mock/*.json) über einen zentralen Data-Service. Komponenten lesen nur über diesen Service.
+- Keine Kunden-, Personen-, Bundle-Namen, Concept-IDs oder Anforderungs-IDs im Komponenten-Code. Anzahl von Bundles, Accounts, Losen, Anforderungen, Abschnitten, Belegen und Risiken ist beliebig. Auch die Abschnitte der Kundenlage und des Angebots kommen samt Titel und Reihenfolge aus den Daten.
+- Oberflächentexte getrennt von Daten halten.
+- Oben immer eine Fortschrittsleiste: Anfrage → Kundenlage → Wissen → Erstellung → Angebot. Zusätzlich ein Menüpunkt „Zugriffsprotokoll“.
+
+ZENTRALE BEGRIFFE
+- ref: eindeutige Quellenangabe im Format „bundle:concept-id“, z. B. „portfolio/sap:items/rise-path“. Jede Aussage, jeder Beleg und jeder Eintrag der Source-Map verweist über ref auf ein Concept. Die ref wird überall genau so angezeigt und exportiert.
+- sensitivity: jede Quelle hat genau eine Stufe: „public“, „internal“ oder „confidential“.
+  · Das Kundendokument (A) enthält keine Quellenangaben. Seine Inhalte dürfen nur auf Quellen mit „public“ oder „internal“ beruhen; die Quellen sieht nur der Vertriebler im Tool (Tooltips im Editor).
+  · „confidential“ erscheint nur in internen Dokumenten (B, C) und in der Kundenlage, immer mit Schloss-Symbol und Hinweis „Nur zur Vorbereitung – darf nie im Kundenangebot erscheinen“.
+- maturity: Reife eines Angebots (nicht zu verwechseln mit status, dem Lebenszyklus des Artikels). In der Oberfläche wird maturity angezeigt, nie status.
+- „Nicht verfügbar“: Findet das Backend etwas nicht, heißt das: existiert nicht, ist für die Persona gesperrt oder das Bundle ist nicht ausgewählt. Die Oberfläche sagt daher immer „In den gewählten Bundles nicht dokumentiert“ und unterscheidet diese Fälle nie.
+
+DATENMODELL (Struktur verbindlich)
+- personas: id, name, role, account_bundle_id (zugeordneter Kunde oder leer), allowed_bundles[], is_public
+  (Eine Persona entspricht später einem Workspace. Die Rechte setzt später der Server durch; im Mock filtert der Data-Service nach allowed_bundles und sensitivity.)
+- bundles: id (Format „portfolio/<name>“ bzw. „account/<name>“), type („portfolio“ oder „account“), name, description, owner_team, visible_size, last_updated, stale_after, selected, contacts[] { name, role, responsibility, email (optional), phone (optional) }
+- concepts: ref, bundle_id, kind (z. B. „Portfolio Item“, „Use Case Collection“, „Reference“, „Requirement“, „Risk“, „Decision“, „System“, „Project“, „Interview“, „Person“, „Commercial“), title, excerpt, sensitivity, owner, maturity (optional), verified (optional), stale_after (optional), links[] (refs)
+- account_view (Kundenlage): bundle_id, company_name, sections[] { id, title, items[] { title, content, ref, sensitivity } }, contacts[] { name, role_decision, motives, communication, history, relationship, ref, sensitivity }
+- rfp: id, customer_bundle_id, title, deadline, lots[] { id, title }, requirements[] { id, lot_id, text }
+- bundle_suggestions (entspricht suggest_bundles): bundle_id, recommended, reason, covered_requirements[]
+- proposal (Output A, Kundendokument): sections[] { id, title, kind („documented“ = „Dokumentiert in den Bundles“ / „recommendation“ = „Unsere Empfehlung“), content, claims[] { text_range, refs[] }, gaps[] { text, requirement_id, suggested_bundle_id } }, compliance[] { requirement_id, status („met“/„partly“/„not_met“), position, refs[] }, deviations[] { topic, rfp_requirement, our_offer, reason }, risks[] { title, impact, mitigation, refs[] }
+- internal_note (Output B): sections[] { title, content, refs[] }, approvals[] { level, reason, ref }, do_not_share[] { text, ref }
+- source_map (Output C): entries[] { statement, ref, sensitivity, used_in („A“/„B“) }
+- check_result (entspricht check_output(file, audience)): file, audience („customer“/„internal“), passed, findings[] { type („erfundene_quelle“ / „vertrauliches_zitat“ / „woertliche_vertrauliche_passage“ / „offene_luecke“), location (section_id + text_range), ref, message }
+- access_log: timestamp, persona_id, item (ref oder Bundle), result („erlaubt“/„gesperrt“), reason
+
+ANSICHTEN
+1. Login: Auswahl bzw. Anmeldung einer Persona (Benutzername + Passwort). Danach oben rechts dauerhaft Name, Rolle, Abmelden. Bei is_public = true graues Banner „Öffentlicher Zugang – nur öffentliche Inhalte“. Alle Ansichten zeigen nur, was der Data-Service für diese Persona liefert.
+
+2. Anfrage hochladen: Drag-and-Drop-Feld für .md, alternativ „Datei wählen“. Danach Vorschau aus rfp: Kunde, Titel, Frist, Lose, Anforderungen (mit ihren IDs, gruppiert nach Los). Fehlerzustände: falsches Format, leere Datei, Kunde nicht erkannt.
+
+3. Kundenlage (nur lesen): Automatisch über rfp.customer_bundle_id. Kopf mit Unternehmen. Darunter alle Abschnitte aus account_view.sections[] in der Reihenfolge der Daten (z. B. Anforderungen, Risiken, Entscheidungen, Systeme, Projekte, Interviews, Kommerzielles). Ansprechpartner beim Kunden mit Rolle & Entscheidung, Motiven, Kommunikation, Vorgeschichte, Beziehung. Jedes Element zeigt seine Sensitivity-Marke und seine ref. „confidential“ mit Schloss-Symbol und Hinweis „Nur zur Vorbereitung – darf nie im Kundenangebot erscheinen“. Was die Persona nicht sehen darf, erscheint nicht, ohne Hinweis, dass mehr existiert. Button „Weiter“.
+
+4. Wissen auswählen: Kacheln für alle Portfolio-Bundles, die die Persona sehen darf: Name, Beschreibung, Owner-Team, sichtbare Größe, letztes Update, Warnhinweis „Veraltet“ wenn stale_after überschritten. Ansprechpartner mit Name, Rolle, Zuständigkeit; E-Mail/Telefon nur wenn vorhanden, als mailto/tel-Link. Aus bundle_suggestions: Badge „Empfohlen“ mit Begründung und abgedeckten Anforderungen; empfohlene vorausgewählt. Schalter An/Aus pro Kachel (entspricht select_bundles). Suchfeld „Was brauchst du?“ filtert. Freitextfeld „Was soll besonders betont werden? Was weißt du, was die KI nicht weiß?“. Leiste unten mit gewählten Bundles und Button „Angebot erstellen“. Hinweis, wenn weniger als vier Portfolio-Bundles gewählt sind („Eine schlüssige Lösung kombiniert meist mehrere Bundles“), ohne die Auswahl zu blockieren. Nicht berechtigte Bundles erscheinen nirgends, auch nicht als Anzahl.
+
+5. Erstellung: Zusammenfassung (Kunde, Bundles, Freitext). Schrittliste mit Status: Auswahl geprüft · Anforderungen zerlegt · Kundenlage berücksichtigt · Bundles durchsucht · Preismodell und Freigaben geprüft · Empfehlung formuliert · Dokumente geschrieben · Prüfung bestanden. Fortschrittsbalken (simuliert). „Abbrechen“ mit Rückfrage.
+
+6. Ergebnis, drei Reiter:
+a) Kundendokument (A): Links bearbeitbarer Editor, rechts Live-Vorschau des Dokuments (Deckblatt, Logo-Platzhalter, Seitenzahlen), Änderungen erscheinen sofort. Abschnitte aus proposal.sections[] in der Reihenfolge der Daten; jeder Abschnitt zeigt, ob er „Dokumentiert in den Bundles“ oder „Unsere Empfehlung“ ist.
+   - Belegte Aussagen (claims[]) im Editor dezent unterstrichen. Beim Hovern Tooltip mit: ref, Concept-Titel, Bundle, Sensitivity, Owner, maturity (falls vorhanden), Textauszug und Ansprechpartner des Bundles (E-Mail/Telefon als Link). Aussagen ohne Beleg sind nicht unterstrichen.
+   - In der Vorschau und im Export erscheinen keine Quellen, keine Unterstreichungen und keine Markierungen. Belege dienen nur der Nachvollziehbarkeit für den Vertriebler im Editor.
+   - Compliance-Matrix aus proposal.compliance[]: eine Zeile pro Anforderung mit ID, Status (met / partly / not met), Position und Belegen (refs mit Tooltip). Jede Anforderung der RfP muss vorkommen; fehlt eine, wird sie als Lücke angezeigt.
+   - Abweichungstabelle aus proposal.deviations[] und Top-Risiken aus proposal.risks[], beide bearbeitbar.
+   - Lücken (gaps[]) gelb markiert: „In den gewählten Bundles nicht dokumentiert – bitte prüfen“ plus Box „Wen fragen?“ mit Ansprechpartner des vorgeschlagenen Bundles. Ist dieses Bundle nicht ausgewählt, zusätzlich Button „Bundle hinzufügen“ (select_bundles).
+   - Pro Abschnitt Button „Neu erstellen“ (simuliert).
+b) Interne Notiz (B): Roter Rahmen, Wasserzeichen „INTERN – NICHT AN KUNDEN“. Abschnitte aus internal_note (Kundenwissen über die RfP hinaus, Risiken, Taktik), dazu „Nötige Freigaben“ aus approvals[] und Liste „Darf nicht zum Kunden“ aus do_not_share[], jeweils mit ref und Sensitivity-Marke. Bearbeitbar. „Kopieren“ und „Als Markdown exportieren (intern)“.
+c) Source-Map (C): Tabelle aus source_map.entries[]: Aussage, ref, Sensitivity, verwendet in (A/B). Filterbar nach Sensitivity und Dokument. Einträge mit „confidential“, die in A verwendet werden, rot hervorgehoben.
+
+7. Export und Prüfung:
+- Kundendokument: „Als HTML exportieren“ (Hauptformat) und „PDF exportieren“, gleicher Inhalt, gleiches Layout. Vorschau, HTML und PDF nutzen dieselbe Layout-Quelle.
+- Vor jedem Export läuft die Prüfung (check_output) mit audience „customer“ für A und „internal“ für B und C. Im Mock berechnet der Data-Service sie selbst:
+  · erfundene Quelle: ref existiert nicht in concepts
+  · vertrauliche Quelle: eine Aussage in A beruht auf einer Quelle mit „confidential“
+  · wörtliche vertrauliche Passage: Text in A stimmt wörtlich mit dem excerpt einer „confidential“-Quelle überein
+  · offene Lücke: gaps[] noch vorhanden oder Anforderung ohne Compliance-Zeile (Warnung, sperrt nicht)
+- Bei Fehlern (alles außer offene Lücke) ist der Export gesperrt, jeder Fund ist anklickbar und markiert die Stelle im Editor. Nach Korrektur „Erneut prüfen“. Erst wenn alles grün ist: Häkchen „Ich habe das Dokument geprüft“, dann Download.
+- Dateinamen: A.html / A.pdf, B.md, C.md.
+
+8. Zugriffsprotokoll: Tabelle aus access_log (Zeit, Persona, Inhalt, Ergebnis, Grund). Grün = erlaubt, rot = gesperrt. Export als CSV.
+
+MOCK-DATEN (nur in /mock, nicht im Code)
+- 4 Personas: zwei Vertriebler mit je einem eigenen Kunden (zwei konkurrierende Industriekunden), ein Portfolio-Experte, ein Public-Konto.
+- 2 Account-Bundles (account/<kunde-1>, account/<kunde-2>) mit Abschnitten Anforderungen, Risiken, Entscheidungen, Systeme, Projekte, Interviews, Personen, Kommerzielles; gemischt public, internal und confidential (u. a. eine vertrauliche kommerzielle Angabe wie eine negative Marge eines laufenden Projekts).
+- 7 Portfolio-Bundles (portfolio/sap, portfolio/operations, portfolio/commercial-models, portfolio/ai, portfolio/cloud, portfolio/web, portfolio/robotics) mit Concepts der Arten Portfolio Item, Use Case Collection und Reference; commercial-models enthält Preisregeln mit Rate-Bands und Freigabestufen.
+- Jedes Portfolio-Bundle hat 1–2 Ansprechpartner, teils mit, teils ohne E-Mail/Telefon.
+- 1 RfP mit 3 Losen und 11 Anforderungen R1–R11.
+- Output A mit Abschnitten in dieser Reihenfolge: Executive Summary, Bold Commitment, Vorgehen pro Los, Compliance-Matrix, Team- und Wissenskonzept, Referenzen (mindestens 3), Kommerzielles mit Abweichungstabelle, Top-5-Risiken. Mehrere belegte Aussagen über mindestens vier Portfolio-Bundles, 2–3 Lücken, Compliance-Zeilen für R1–R11 mit gemischtem Status. Mindestens eine Stelle zitiert absichtlich eine „confidential“-Quelle, damit die Export-Sperre testbar ist.
+- Output B mit Kundenwissen, Risiken, Freigaben und „Darf nicht zum Kunden“.
+- Output C passend zu A und B.
+- Zugriffsprotokoll mit erlaubten und gesperrten Einträgen.
+- Der Vertriebler des einen Kunden sieht dessen volle Kundenlage inklusive confidential. Der Vertriebler des Konkurrenzkunden und Public sehen davon nur public-Inhalte.
+- Zeige die Login-Daten der Test-Personas auf der Login-Seite als kleine Hilfe an (nur für die Testversion).
+
+TESTEN AM ENDE
+- Alle vier Personas einloggen und prüfen, dass jede nur sieht, was sie darf. Der Vertriebler des Konkurrenzkunden sieht nirgends etwas Vertrauliches über den anderen Kunden.
+- Alle drei Upload-Fehler auslösbar.
+- Die Prüfung sperrt den Export von A wegen des vertraulichen Zitats; nach Entfernen der Stelle, „Erneut prüfen“ und Häkchen funktioniert der Download als HTML und PDF.
+- Jede ref im Tooltip, in A, B und C hat das Format „bundle:concept-id“.
