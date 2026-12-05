@@ -1,25 +1,32 @@
 {
-  "providers": {
-    "openrouter": {
-      "apiKey": "${OPENROUTER_API_KEY}",
-      "baseURL": "https://openrouter.ai/api/v1"
-    }
-  },
-  "model": "anthropic/claude-sonnet-4-5",
-  "permissions": {
-    "bash": "deny",
-    "webfetch": "deny",
-    "websearch": "deny",
-    "external_directory": "deny"
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/anthropic/claude-sonnet-4-5",
+  "permission": {
+    "rules": [
+      {
+        "description": "Deny bash to prevent REST-API bypass",
+        "tool": "bash",
+        "decision": "deny"
+      },
+      {
+        "description": "Deny webfetch to prevent direct GitHub access",
+        "tool": "webfetch",
+        "decision": "deny"
+      },
+      {
+        "description": "Deny websearch",
+        "tool": "websearch",
+        "decision": "deny"
+      }
+    ]
   },
   "mcp": {
     "pi-server": {
       "type": "stdio",
-      "command": "python",
-      "args": ["-m", "server.mcp_server"],
-      "cwd": "${PI_ROOT}",
+      "command": "/Users/yanganqi/hackathon/solution/solution/.venv/bin/python",
+      "args": ["/Users/yanganqi/hackathon/solution/solution/server/mcp_server.py"],
       "env": {
-        "PI_WORKSPACE": "${PI_WORKSPACE}"
+        "PI_WORKSPACE": "delphine"
       }
     }
   }

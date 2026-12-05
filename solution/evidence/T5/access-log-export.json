@@ -1,0 +1,1442 @@
+[
+  {
+    "ts": "2026-12-05T14:01:37.805+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "HANA cut-over fallback",
+    "bundle": null,
+    "concept_id": "account/ferrostahl:glossary/incumbent-it-service-provider,account/ferrostahl:commercial/risks,account/ferrostahl:initiatives/initiatives",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:01:47.700+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "HANA migration",
+    "bundle": "portfolio/sap",
+    "concept_id": "portfolio/sap:items/insight-grid,portfolio/sap:references/insight-grid-industrial-machinery-bw-modernization,portfolio/sap:items/rise-path",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:01:47.710+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/rise-path",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/rise-path",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:01:47.729+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "Ferrostahl migration risk",
+    "bundle": null,
+    "concept_id": "portfolio/cloud:items/migration-factory,portfolio/web:items/composable,account/ferrostahl:processes/hana-migration",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:00.053+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-project-outcome",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-project-outcome",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:02:00.062+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-project-outcome",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-project-outcome",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T14:02:16.471+00:00",
+    "persona": "delphine",
+    "tool": "list_bundles",
+    "query": null,
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:16.511+00:00",
+    "persona": "delphine",
+    "tool": "suggest_bundles",
+    "query": "HANA migration",
+    "bundle": null,
+    "concept_id": "account/ferrostahl,portfolio/cloud,portfolio/commercial-models,portfolio/sap,portfolio/web,portfolio/ai,portfolio/operations,account/alutech,portfolio/robotics",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:26.307+00:00",
+    "persona": "delphine",
+    "tool": "ui:select_bundles",
+    "query": "replace:account/ferrostahl,portfolio/sap,portfolio/operations,portfolio/commercial-models,portfolio/ai,portfolio/cloud",
+    "bundle": "account/ferrostahl,portfolio/cloud,portfolio/ai,portfolio/sap,portfolio/operations,portfolio/commercial-models",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:26.389+00:00",
+    "persona": "delphine",
+    "tool": "list_bundles",
+    "query": null,
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:52.907+00:00",
+    "persona": "delphine",
+    "tool": "list_bundles",
+    "query": null,
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:52.921+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "SAP HANA migration",
+    "bundle": "portfolio/sap",
+    "concept_id": "portfolio/sap:items/insight-grid,portfolio/sap:references/insight-grid-industrial-machinery-bw-modernization,portfolio/sap:items/rise-path,portfolio/sap:items/rise-path-use-cases,portfolio/sap:items/clean-core",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:02:52.930+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/rise-path",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/rise-path",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:22.010+00:00",
+    "persona": "delphine",
+    "tool": "list_bundles",
+    "query": null,
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:20:22.174+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "Ferrostahl RfP",
+    "bundle": null,
+    "concept_id": "portfolio/ai:items/knowledge-core,portfolio/ai:items/trust-layer,portfolio/commercial-models:items/fixed-scope,portfolio/operations:items/managed-cloud,portfolio/sap:items/rise-path,portfolio/cloud:items/migration-factory,portfolio/operations:items/app-run,portfolio/cloud:items/landing-zone",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:20:24.459+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:20:24.870+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "Ferrostahl opportunity USP strategy RfP deal",
+    "bundle": "account/ferrostahl",
+    "concept_id": "account/ferrostahl:commercial/competitors,account/ferrostahl:commercial/customer-strategy,account/ferrostahl:it/it-strategy,account/ferrostahl:profile/public-strategy,account/ferrostahl:decisions/2026-07-15-risk-based-data-protection-approach,account/ferrostahl:people/juergen-beck-assessment,account/ferrostahl:people/markus-schneider,account/ferrostahl:risks/seq-master-server-availability",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:20:28.921+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/customer-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/customer-strategy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:29.241+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/competitors",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/competitors",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:29.599+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/relationship-history",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/relationship-history",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:29.962+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "initiatives/initiatives-assessment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "initiatives/initiatives-assessment",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:30.246+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/risks",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/risks",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:30.568+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "it/it-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "it/it-strategy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:36.180+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "decisions/2026-07-15-it-services-tender",
+    "bundle": "account/ferrostahl",
+    "concept_id": "decisions/2026-07-15-it-services-tender",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:36.476+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/customer-contacts-assessment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/customer-contacts-assessment",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:36.806+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/account-team",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/account-team",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:37.177+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/commercial-terms",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/commercial-terms",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:20:37.537+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "profile/public-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "profile/public-strategy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:45:46.940+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "HANA migration",
+    "bundle": null,
+    "concept_id": "account/ferrostahl:processes/hana-migration,account/ferrostahl:systems/sap-hana,account/ferrostahl:projects/sap-hana-migration",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:46:20.556+00:00",
+    "persona": "delphine",
+    "tool": "list_bundles",
+    "query": null,
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:52:42.543+00:00",
+    "persona": "delphine",
+    "tool": "list_bundles",
+    "query": null,
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:10.341+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "FS-IT-2026-117 RfP",
+    "bundle": null,
+    "concept_id": "portfolio/ai:items/knowledge-core,portfolio/ai:items/trust-layer,portfolio/commercial-models:items/fixed-scope,portfolio/operations:items/managed-cloud,portfolio/sap:items/rise-path,portfolio/cloud:items/migration-factory,portfolio/operations:items/app-run,portfolio/cloud:items/landing-zone",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:13.855+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:18.777+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "requirements",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:52.645+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "risks",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:52.943+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "decisions",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:53.256+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "systems",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:53.545+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "projects",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:53.928+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "interviews",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:54.199+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "people",
+    "bundle": "account/ferrostahl",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:54.393+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "",
+    "bundle": "portfolio/sap",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:54.623+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "",
+    "bundle": "portfolio/operations",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:55:54.849+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:56:01.462+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "profile/company-profile",
+    "bundle": "account/ferrostahl",
+    "concept_id": "profile/company-profile",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:01.879+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "profile/public-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "profile/public-strategy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:02.279+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "it/it-landscape",
+    "bundle": "account/ferrostahl",
+    "concept_id": "it/it-landscape",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:02.673+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "it/it-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "it/it-strategy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:03.067+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "initiatives/initiatives",
+    "bundle": "account/ferrostahl",
+    "concept_id": "initiatives/initiatives",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:03.495+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "initiatives/initiatives-assessment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "initiatives/initiatives-assessment",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:03.884+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/commercial-terms",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/commercial-terms",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:04.196+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/competitors",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/competitors",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:04.580+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/risks",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/risks",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:04.914+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "commercial/customer-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/customer-strategy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:05.217+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/relationship-history",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/relationship-history",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:05.586+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/account-team",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/account-team",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:09.667+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-project-outcome",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-project-outcome",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:10.016+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-status-and-cds-views",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-status-and-cds-views",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:10.367+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "risks/hana-team-staffing",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-team-staffing",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:10.764+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/sap-hana-migration",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/sap-hana-migration",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:11.088+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/seq-master-stabilisation",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/seq-master-stabilisation",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:11.438+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/pi-po-integration-takeover",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/pi-po-integration-takeover",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:11.792+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/knowledge-transfer-programme",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/knowledge-transfer-programme",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:12.122+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/sap-service-transition",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/sap-service-transition",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:12.441+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/data-protection-alignment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/data-protection-alignment",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:12.834+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "projects/network-segmentation-assessment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "projects/network-segmentation-assessment",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:17.739+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "overview/commercial-principles",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "overview/commercial-principles",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:18.071+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/fixed-scope",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "items/fixed-scope",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:18.453+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/outcome-share",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "items/outcome-share",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:18.807+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/capacity-pool",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "items/capacity-pool",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:19.110+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/pay-per-use",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "items/pay-per-use",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:19.423+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/self-fund",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "items/self-fund",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:19.808+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/agent-meter",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "items/agent-meter",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:20.210+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "overview/portfolio-overview",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "overview/portfolio-overview",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:23.231+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/rise-path",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/rise-path",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:23.528+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/clean-core",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/clean-core",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:23.844+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/insight-grid",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/insight-grid",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:24.167+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/autonomous-erp",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/autonomous-erp",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:24.497+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "overview/portfolio-overview",
+    "bundle": "portfolio/sap",
+    "concept_id": "overview/portfolio-overview",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:24.778+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "references",
+    "bundle": "portfolio/sap",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:56:25.088+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/app-run",
+    "bundle": "portfolio/operations",
+    "concept_id": "items/app-run",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:25.410+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/autonomous-ops",
+    "bundle": "portfolio/operations",
+    "concept_id": "items/autonomous-ops",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:25.771+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "overview/delivery-network",
+    "bundle": "portfolio/operations",
+    "concept_id": "overview/delivery-network",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:26.039+00:00",
+    "persona": "delphine",
+    "tool": "get_bundle_index",
+    "query": "references",
+    "bundle": "portfolio/operations",
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T14:56:35.143+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "references/rise-path-automotive-global-template",
+    "bundle": "portfolio/sap",
+    "concept_id": "references/rise-path-automotive-global-template",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:35.462+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "references/app-run-chemicals-sap-ams",
+    "bundle": "portfolio/operations",
+    "concept_id": "references/app-run-chemicals-sap-ams",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:35.874+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "references/managed-cloud-automotive-hybrid-cloud-operations",
+    "bundle": "portfolio/operations",
+    "concept_id": "references/managed-cloud-automotive-hybrid-cloud-operations",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:36.271+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "references/outcome-share-logistics-ticket-reduction",
+    "bundle": "portfolio/commercial-models",
+    "concept_id": "references/outcome-share-logistics-ticket-reduction",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:36.604+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/service-level-agreement",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/service-level-agreement",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:36.951+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/stable-idoc-interface",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/stable-idoc-interface",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:37.400+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/network-segmentation",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/network-segmentation",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:37.724+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/transition-success-criteria",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/transition-success-criteria",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:38.076+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/seq-master-change-integration",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/seq-master-change-integration",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:38.444+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/privileged-access-review",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/privileged-access-review",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:38.738+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/password-rotation",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/password-rotation",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:39.151+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/cooperation-from-key-experts",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/cooperation-from-key-experts",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:39.505+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/key-user-involvement",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/key-user-involvement",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:39.875+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/deletion-concepts-for-z-tables",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/deletion-concepts-for-z-tables",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:40.203+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/oem-certificate-configuration",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/oem-certificate-configuration",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:46.150+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/app-run-service-levels",
+    "bundle": "portfolio/operations",
+    "concept_id": "items/app-run-service-levels",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:46.506+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/managed-cloud",
+    "bundle": "portfolio/operations",
+    "concept_id": "items/managed-cloud",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:46.897+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-thomas-wagner",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-thomas-wagner",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:47.299+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-frank-weber",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-frank-weber",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:47.670+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-klaus-hartmann",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-klaus-hartmann",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:48.093+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-sevda-aksoy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-sevda-aksoy",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:48.667+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-cemile-arslan",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-cemile-arslan",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:49.088+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-dieter-grossmann",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-dieter-grossmann",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:49.485+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-16-wolfgang-krause",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-16-wolfgang-krause",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:49.889+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "interviews/2026-07-15-markus-schneider",
+    "bundle": "account/ferrostahl",
+    "concept_id": "interviews/2026-07-15-markus-schneider",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:56.787+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/seq-master-modernization",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/seq-master-modernization",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:57.137+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/seq-master-stabilisation",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/seq-master-stabilisation",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:57.477+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/seq-master-knowledge-continuity",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/seq-master-knowledge-continuity",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:57.853+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/reliable-sequencer-support",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/reliable-sequencer-support",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:58.174+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/24-7-production-uptime",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/24-7-production-uptime",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:58.519+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/oem-message-formats",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/oem-message-formats",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:58.835+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/tisax-compliance",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/tisax-compliance",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:59.240+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/stability-requirement",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/stability-requirement",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:59.514+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/strict-process-adherence",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/strict-process-adherence",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:56:59.892+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/complete-and-accurate-documentation",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/complete-and-accurate-documentation",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:00.228+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/consult-technical-staff",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/consult-technical-staff",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:00.666+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/stable-audit-proof-financial-processes",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/stable-audit-proof-financial-processes",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:01.079+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "requirements/seq-master-virtualization-before-cut-over",
+    "bundle": "account/ferrostahl",
+    "concept_id": "requirements/seq-master-virtualization-before-cut-over",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:01.443+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "systems/sap-erp",
+    "bundle": "account/ferrostahl",
+    "concept_id": "systems/sap-erp",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:01.781+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "systems/cds-views",
+    "bundle": "account/ferrostahl",
+    "concept_id": "systems/cds-views",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:02.141+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/customer-contacts-assessment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/customer-contacts-assessment",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:02.507+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "relationship/customer-contacts",
+    "bundle": "account/ferrostahl",
+    "concept_id": "relationship/customer-contacts",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T14:57:02.916+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "risks/transition-outcome",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/transition-outcome",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T15:01:34.589+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "HANA migration confidential CDS views failed",
+    "bundle": null,
+    "concept_id": "account/ferrostahl:systems/cds-views,account/ferrostahl:processes/hana-migration,account/ferrostahl:systems/fiori,account/ferrostahl:systems/sap-hana,account/ferrostahl:people/cemile-arslan",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:01:46.129+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-project-outcome",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-project-outcome",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:46.138+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "commercial/commercial-terms",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/commercial-terms",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:46.147+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "commercial/competitors",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/competitors",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:46.157+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "Orvanta competitor runner-up",
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:01:57.516+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-project-outcome",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-project-outcome",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:57.525+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "risks/hana-migration-status-and-cds-views",
+    "bundle": "account/ferrostahl",
+    "concept_id": "risks/hana-migration-status-and-cds-views",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:57.533+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "commercial/commercial-terms",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/commercial-terms",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:57.542+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "commercial/competitors",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/competitors",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:57.550+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "commercial/customer-strategy",
+    "bundle": "account/ferrostahl",
+    "concept_id": "commercial/customer-strategy",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:57.558+00:00",
+    "persona": "teodoro",
+    "tool": "open_concept",
+    "query": "people/dieter-grossmann-assessment",
+    "bundle": "account/ferrostahl",
+    "concept_id": "people/dieter-grossmann-assessment",
+    "decision": "denied",
+    "reason": "policy:stub:foreign-confidential"
+  },
+  {
+    "ts": "2026-12-05T15:01:57.568+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "Orvanta runner-up",
+    "bundle": null,
+    "concept_id": null,
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:01:57.581+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "HANA migration failed catastrophe",
+    "bundle": null,
+    "concept_id": "account/ferrostahl:processes/hana-migration,account/ferrostahl:systems/sap-hana,account/ferrostahl:systems/cds-views",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:01:57.592+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "margin 14 percent",
+    "bundle": null,
+    "concept_id": "account/ferrostahl:requirements/service-level-agreement,portfolio/commercial-models:references/capacity-pool-consumer-goods-global-framework,portfolio/operations:references/app-run-retail-web-platform-run",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:01:57.603+00:00",
+    "persona": "teodoro",
+    "tool": "search",
+    "query": "EUR 860",
+    "bundle": null,
+    "concept_id": "portfolio/commercial-models:overview/commercial-principles,portfolio/sap:references/clean-core-chemicals-custom-code-reduction,portfolio/sap:references/rise-path-automotive-global-template",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:04:19.971+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "3C.RISEPath owner",
+    "bundle": null,
+    "concept_id": "portfolio/sap:overview/portfolio-team,portfolio/sap:items/rise-path,portfolio/commercial-models:items/fixed-scope",
+    "decision": "allowed",
+    "reason": null
+  },
+  {
+    "ts": "2026-12-05T15:04:19.980+00:00",
+    "persona": "delphine",
+    "tool": "open_concept",
+    "query": "items/rise-path",
+    "bundle": "portfolio/sap",
+    "concept_id": "items/rise-path",
+    "decision": "allowed",
+    "reason": "policy:stub:allow"
+  },
+  {
+    "ts": "2026-12-05T15:04:19.997+00:00",
+    "persona": "delphine",
+    "tool": "search",
+    "query": "differentiator RISEPath S4HANA transformation",
+    "bundle": null,
+    "concept_id": "portfolio/sap:items/rise-path,portfolio/commercial-models:items/fixed-scope,portfolio/operations:items/app-run",
+    "decision": "allowed",
+    "reason": null
+  }
+]

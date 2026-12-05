@@ -1,0 +1,695 @@
+<title>3C · Ferrostahl FS-IT-2026-117</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,400;0,500;1,400&display=swap">
+
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────── */
+/* Layout: scroll-snap slide deck, 8 content slides + cover */
+:root {
+  --bg:       #f5f4f0;
+  --surface:  #ffffff;
+  --navy:     #0f1f3d;
+  --blue:     #1d4ed8;
+  --blue-mid: #3b82f6;
+  --amber:    #b45309;
+  --amber-bg: #fef3c7;
+  --green:    #166534;
+  --green-bg: #dcfce7;
+  --text:     #0f1f3d;
+  --muted:    #5a6680;
+  --border:   #dde2ee;
+  --slide-n:  10; /* cover + 8 slides + spacer */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:       #080e1a;
+    --surface:  #111c2e;
+    --navy:     #c8d6f0;
+    --blue:     #60a5fa;
+    --blue-mid: #93c5fd;
+    --amber:    #fbbf24;
+    --amber-bg: #451a03;
+    --green:    #4ade80;
+    --green-bg: #052e16;
+    --text:     #dde6f8;
+    --muted:    #7b90b8;
+    --border:   #1e2d48;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:       #080e1a;
+  --surface:  #111c2e;
+  --navy:     #c8d6f0;
+  --blue:     #60a5fa;
+  --blue-mid: #93c5fd;
+  --amber:    #fbbf24;
+  --amber-bg: #451a03;
+  --green:    #4ade80;
+  --green-bg: #052e16;
+  --text:     #dde6f8;
+  --muted:    #7b90b8;
+  --border:   #1e2d48;
+  color-scheme: dark;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+img { max-width: 100%; }
+
+/* ── Slide container ────────────────────────────────────────────────── */
+.deck {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  height: 100vh;
+  scroll-behavior: smooth;
+}
+.slide {
+  scroll-snap-align: start;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 max(20px, env(safe-area-inset-left,0px));
+  position: relative;
+}
+
+/* ── Slide nav dots ─────────────────────────────────────────────────── */
+.nav-dots {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 100;
+}
+.nav-dots a {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.2s, transform 0.2s;
+  text-decoration: none;
+}
+.nav-dots a:hover,
+.nav-dots a.active { background: var(--blue); transform: scale(1.4); }
+
+/* ── Slide label ────────────────────────────────────────────────────── */
+.slide-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 1.2rem 0 0.5rem;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────── */
+h1, h2, h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; letter-spacing: -0.01em; color: var(--blue); }
+h3 { font-size: 0.95rem; margin-bottom: 0.4rem; }
+p  { max-width: 68ch; }
+ul { padding-left: 1.3em; }
+li { margin-bottom: 0.25rem; }
+strong { font-weight: 600; }
+
+/* ── Cover slide ────────────────────────────────────────────────────── */
+#cover {
+  background: var(--surface);
+  border-bottom: 4px solid var(--blue);
+  justify-content: center;
+  gap: 1.5rem;
+  max-width: 820px;
+  margin-inline: auto;
+  width: 100%;
+}
+.cover-eyebrow {
+  font-family: 'Inter', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cover-promise {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 56ch;
+  margin-top: 0.3rem;
+}
+.cover-stats {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--border);
+}
+.stat-item dt {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.stat-item dd {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+.rfp-badge {
+  display: inline-block;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.25em 0.75em;
+  border-radius: 3px;
+}
+
+/* ── Content slide base ─────────────────────────────────────────────── */
+.slide-inner {
+  max-width: 820px;
+  margin-inline: auto;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1.5rem;
+}
+
+/* ── Commitment box ─────────────────────────────────────────────────── */
+.commitment-hero {
+  background: var(--amber-bg);
+  border: 2px solid var(--amber);
+  border-radius: 8px;
+  padding: 1rem 1.4rem;
+  margin-block: 0.8rem;
+}
+.commitment-hero .c-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+.commitment-hero .c-amount {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.commitment-hero .c-note { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; margin-block: 0.6rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  padding: 0.5rem 0.6rem;
+  border-bottom: 2px solid var(--border);
+  text-align: left;
+  background: var(--surface);
+  white-space: nowrap;
+}
+td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  background: var(--surface);
+}
+tr:last-child td { border-bottom: none; }
+.tbl-wrap table { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+
+/* ── Badges ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.15em 0.5em;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.badge-met { background: var(--green-bg); color: var(--green); }
+.badge-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem; height: 1.4rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── Phase strip ────────────────────────────────────────────────────── */
+.phases { display: flex; gap: 0; }
+.phase-block {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-right: none;
+  background: var(--surface);
+  padding: 0.7rem 0.75rem;
+}
+.phase-block:first-child { border-radius: 6px 0 0 6px; }
+.phase-block:last-child  { border-radius: 0 6px 6px 0; border-right: 1px solid var(--border); }
+.phase-n { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.phase-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.82rem; margin-block: 0.15rem; }
+.phase-dur  { font-size: 0.72rem; color: var(--muted); }
+.phase-ac   { font-size: 0.72rem; color: var(--blue-mid); margin-top: 0.3rem; }
+.phase-dep  { font-size: 0.7rem;  color: var(--amber); margin-top: 0.2rem; font-style: italic; }
+
+/* ── Ref cards ──────────────────────────────────────────────────────── */
+.ref-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-block: 0.6rem; }
+.ref-card {
+  flex: 1;
+  min-width: 200px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 0.9rem 1rem;
+}
+.ref-ind { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.3rem; }
+.ref-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem; }
+.ref-nums { display: flex; flex-direction: column; gap: 0.15rem; }
+.ref-num { font-size: 0.75rem; }
+.ref-num span { font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+
+/* ── Risk rows ──────────────────────────────────────────────────────── */
+.risk-list { display: flex; flex-direction: column; gap: 0; margin-block: 0.6rem; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.risk-row { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.6rem 0.9rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.risk-row:last-child { border-bottom: none; }
+.risk-title { font-weight: 600; font-size: 0.82rem; }
+.risk-mit   { font-size: 0.78rem; color: var(--muted); }
+
+/* ── Lot cards ──────────────────────────────────────────────────────── */
+.lot-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-block: 0.6rem; }
+.lot-card {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 0.9rem 1rem;
+}
+.lot-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.2rem; }
+.lot-name  { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem; }
+.lot-fig   { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--blue); margin-bottom: 0.2rem; }
+.lot-note  { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .phases { flex-direction: column; }
+  .phase-block { border-right: 1px solid var(--border); border-bottom: none; border-radius: 0; }
+  .phase-block:first-child { border-radius: 6px 6px 0 0; }
+  .phase-block:last-child  { border-radius: 0 0 6px 6px; border-bottom: 1px solid var(--border); }
+  .nav-dots { display: none; }
+  .cover-stats { gap: 1.2rem; }
+}
+</style>
+
+<!-- Side navigation dots -->
+<nav class="nav-dots" aria-label="Slides">
+  <a href="#cover"      title="Cover"></a>
+  <a href="#s1"         title="Executive Summary"></a>
+  <a href="#s2"         title="Bold Commitment"></a>
+  <a href="#s3"         title="Approach"></a>
+  <a href="#s4"         title="Compliance R1–R11"></a>
+  <a href="#s5"         title="Team"></a>
+  <a href="#s6"         title="References"></a>
+  <a href="#s7"         title="Commercial"></a>
+  <a href="#s8"         title="Risk Register"></a>
+</nav>
+
+<div class="deck">
+
+<!-- ══ COVER ══════════════════════════════════════════════════════════ -->
+<section class="slide" id="cover">
+  <div class="slide-inner" style="justify-content:center;">
+    <span class="rfp-badge">FS-IT-2026-117 · 2026-12-05</span>
+    <h1 style="margin-top:1rem;">One HANA.<br>One cut-over.<br>Zero surprises.</h1>
+    <p class="cover-promise">3C completes the SAP HANA migration, operates LogiCore from go-live, and backs every commitment with its own fee.</p>
+    <dl class="cover-stats">
+      <div class="stat-item"><dt>Lot A fixed price</dt><dd>EUR 2.35M</dd></div>
+      <div class="stat-item"><dt>At risk</dt><dd>EUR 587K</dd></div>
+      <div class="stat-item"><dt>HANA live by</dt><dd>30 Jun 2027</dd></div>
+      <div class="stat-item"><dt>P1 response</dt><dd>15 min</dd></div>
+    </dl>
+    <p style="font-size:0.75rem; color:var(--muted); margin-top:1.5rem;">Scroll or use dots → to navigate · 8 sections</p>
+  </div>
+</section>
+
+<!-- ══ S1 · EXECUTIVE SUMMARY ═════════════════════════════════════════ -->
+<section class="slide" id="s1">
+  <div class="slide-inner">
+    <p class="slide-label">1 of 8 · Executive Summary</p>
+    <h2>Our central promise</h2>
+    <p style="font-size:1.05rem; font-weight:500; margin-block:0.6rem 1rem; max-width:62ch;">
+      3C delivers LogiCore on SAP HANA by <strong>30 June 2027</strong> — with every migration artefact verified, automated regression tests visible to Ferrostahl in real time, and the SEQ-Master and IDoc interfaces fully protected throughout.
+    </p>
+    <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <div style="flex:1; min-width:160px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.8rem 1rem;">
+        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted);">Why 3C</div>
+        <p style="font-size:0.82rem; margin-top:0.3rem;">We manage the ongoing provider transition. We know the landscape — including what the previous migration left behind — before Day 1.</p>
+      </div>
+      <div style="flex:1; min-width:160px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.8rem 1rem;">
+        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted);">Our method</div>
+        <p style="font-size:0.82rem; margin-top:0.3rem;"><strong>Verify before fixing.</strong> Every CDS view classified automatically in 15 WD. <strong>Test before certifying.</strong> ≥90% process coverage before cut-over. <strong>Two people per skill.</strong> No single-expert dependency by month 3.</p>
+      </div>
+      <div style="flex:1; min-width:160px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.8rem 1rem;">
+        <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted);">Our commitment</div>
+        <p style="font-size:0.82rem; margin-top:0.3rem;">EUR 587,500 returned — no negotiation — if deadline, downtime cap or interface targets are missed. Verified by automated monitoring shared with Ferrostahl in real time.</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:2rem; flex-wrap:wrap; padding:0.8rem 1rem; background:var(--surface); border:1px solid var(--border); border-radius:6px; font-size:0.82rem;">
+      <span>📋 Lots covered: <strong>A (mandatory) · B (mandatory) · C (optional)</strong></span>
+      <span>🏭 Industry: Steel &amp; metals · Automotive OEM supply chain</span>
+      <span>🔒 Security: TISAX-compliant, GDPR DPA before first data access</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ S2 · BOLD COMMITMENT ════════════════════════════════════════════ -->
+<section class="slide" id="s2">
+  <div class="slide-inner">
+    <p class="slide-label">2 of 8 · Bold Commitment</p>
+    <h2>Skin in the game</h2>
+    <div class="commitment-hero">
+      <div class="c-label">At-risk amount · 25% of Lot A fee</div>
+      <div class="c-amount">EUR 587,500</div>
+      <div class="c-note">returned as invoice credit within 10 WD of verified miss — no dispute process</div>
+    </div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Condition</th><th>Verified at</th><th>RfP</th></tr></thead>
+      <tbody>
+        <tr><td><strong>C1</strong></td><td>100% of 40 CDS views + ≥95% custom objects classified with reproducible automated evidence</td><td>M1 — end of week 3</td><td>R1</td></tr>
+        <tr><td><strong>C2</strong></td><td>Cut-over production downtime ≤ 4 h; Oracle fallback demonstrated ≤ 2 h in dress rehearsal 3</td><td>M5 — production cut-over</td><td>R3</td></tr>
+        <tr><td><strong>C3</strong></td><td>Zero lost/duplicated IDocs and zero SEQ-Master line stops in all 3 rehearsals and production cut-over</td><td>M5 — production cut-over</td><td>R4</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-top:0.6rem;">Verification: automated dashboard in SAP Cloud ALM, accessible to Ferrostahl IT without raising a ticket. Results published before every QAS release and before cut-over.</p>
+  </div>
+</section>
+
+<!-- ══ S3 · APPROACH ═══════════════════════════════════════════════════ -->
+<section class="slide" id="s3">
+  <div class="slide-inner">
+    <p class="slide-label">3 of 8 · Approach per Lot</p>
+    <h2>Lot A — HANA Completion</h2>
+    <div class="phases" style="margin-block:0.6rem;">
+      <div class="phase-block">
+        <div class="phase-n">Ph 1 · Wk 1–3</div>
+        <div class="phase-name">Assess &amp; Classify</div>
+        <div class="phase-dur">EUR 190K · M1</div>
+        <div class="phase-ac">✓ Classified manifest signed by Ferrostahl IT</div>
+        <div class="phase-dep">↳ Needs: read access to Oracle + CDS source</div>
+      </div>
+      <div class="phase-block">
+        <div class="phase-n">Ph 2 · Wk 4–13</div>
+        <div class="phase-name">Repair &amp; Build</div>
+        <div class="phase-dur">EUR 710K · M2–M3</div>
+        <div class="phase-ac">✓ All CDS views testable; regression suite ≥85%</div>
+        <div class="phase-dep">↳ Needs: key users ≥2 d/module for workshops</div>
+      </div>
+      <div class="phase-block">
+        <div class="phase-n">Ph 3 · Wk 14–23</div>
+        <div class="phase-name">Rehearse &amp; Certify</div>
+        <div class="phase-dur">EUR 625K · M4</div>
+        <div class="phase-ac">✓ 3 dress rehearsals passed; ≥90% coverage; fallback timed ≤2 h</div>
+        <div class="phase-dep">↳ Needs: go/no-go authority named before rehearsal 1</div>
+      </div>
+      <div class="phase-block">
+        <div class="phase-n">Ph 4 · Wk 24–Sep 27</div>
+        <div class="phase-name">Cut-over &amp; Hypercare</div>
+        <div class="phase-dur">EUR 825K · M5–M6</div>
+        <div class="phase-ac">✓ Production on HANA; knowledge base delivered</div>
+        <div class="phase-dep">↳ Needs: TISAX clearance before data access</div>
+      </div>
+    </div>
+    <div class="lot-row" style="margin-top:0.5rem;">
+      <div class="lot-card">
+        <div class="lot-label">Lot B · Mandatory</div>
+        <div class="lot-name">Run on HANA</div>
+        <ul style="font-size:0.78rem; margin-top:0.3rem;">
+          <li>P1: 15 min response · 2 h restore · 24/7</li>
+          <li>Availability: <strong>99.95%/month</strong></li>
+          <li>SAP Basis, incident, change, release mgmt</li>
+          <li>3-year service contract with annual improvement plan</li>
+        </ul>
+      </div>
+      <div class="lot-card">
+        <div class="lot-label">Lot C · Optional</div>
+        <div class="lot-name">Path beyond HANA</div>
+        <ul style="font-size:0.78rem; margin-top:0.3rem;">
+          <li>8-week S/4HANA path assessment</li>
+          <li>Bluefield / Brownfield / Greenfield recommendation</li>
+          <li>Effort + risk corridor for group-wide template</li>
+          <li>Based on 180+ S/4HANA transformations (3C.RISEPath)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ S4 · COMPLIANCE R1–R11 ══════════════════════════════════════════ -->
+<section class="slide" id="s4">
+  <div class="slide-inner">
+    <p class="slide-label">4 of 8 · Compliance Matrix</p>
+    <h2>R1–R11 — all met, no deviations</h2>
+    <div class="tbl-wrap" style="margin-top:0.5rem;">
+    <table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Evidence (one line)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>R1</strong></td><td>Verified baseline, 100% CDS views in 15 WD</td><td><span class="badge badge-met">MET</span></td><td>Automated ABAP Test Cockpit + HANA compatibility scanner; output at M1</td></tr>
+        <tr><td><strong>R2</strong></td><td>No silent regressions, ≥90% coverage, visible to Ferrostahl</td><td><span class="badge badge-met">MET</span></td><td>Tricentis Tosca suite; live dashboard in SAP Cloud ALM, no ticket needed</td></tr>
+        <tr><td><strong>R3</strong></td><td>Cut-over ≤4 h, fallback ≤2 h, 3 rehearsals</td><td><span class="badge badge-met">MET</span></td><td>3 timed rehearsals in Ph 3; pre-loaded fallback scripts; linked to Bold Commitment C2</td></tr>
+        <tr><td><strong>R4</strong></td><td>Zero IDoc/SEQ-Master incidents</td><td><span class="badge badge-met">MET</span></td><td>Interface freeze during cut-over window; smoke tests after each rehearsal; linked to C3</td></tr>
+        <tr><td><strong>R5</strong></td><td>Knowledge continuity, ≥2 people per area by month 3</td><td><span class="badge badge-met">MET</span></td><td>Shadow from day 1; OKF knowledge base handed to Ferrostahl at exit</td></tr>
+        <tr><td><strong>R6</strong></td><td>Fixed price, one re-baselining at evidence gate</td><td><span class="badge badge-met">MET</span></td><td>EUR 2.35M fixed; ±12% corridor at M1 only; no change requests for doc deficiencies</td></tr>
+        <tr><td><strong>R7</strong></td><td>≥20% fee at risk on R1, R3, R4</td><td><span class="badge badge-met">MET</span></td><td>25% (EUR 587,500) at risk; credit note within 10 WD of verified miss</td></tr>
+        <tr><td><strong>R8</strong></td><td>TISAX/GDPR before data access, no production data in public AI</td><td><span class="badge badge-met">MET</span></td><td>DPA signed before go-live; AI runs on 3C private infra only; TISAX evidence on request</td></tr>
+        <tr><td><strong>R9</strong></td><td>AI/automation stated; humans sign off results</td><td><span class="badge badge-met">MET</span></td><td>AI in Ph 1 (CDS analysis ~40% faster) + Ph 2 (code impact scoring); human sign-off required</td></tr>
+        <tr><td><strong>R10</strong></td><td>P1 ≤15 min, restore ≤2 h, ≥99.95%</td><td><span class="badge badge-met">MET</span></td><td>3C.AppRun SLA: P1 15 min 24/7, restore 2 h, 99.95%/month; SLA credits for misses</td></tr>
+        <tr><td><strong>R11</strong></td><td>HANA live 30 Jun 2027, hypercare to 30 Sep 2027</td><td><span class="badge badge-met">MET</span></td><td>Wk-24 cut-over = end Jun 2027; ≥3-month gap after provider cut-over prevents collision</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:0.75rem; color:var(--muted); margin-top:0.4rem;"><strong>Deviations: none.</strong> All 11 requirements met as stated.</p>
+  </div>
+</section>
+
+<!-- ══ S5 · TEAM ════════════════════════════════════════════════════════ -->
+<section class="slide" id="s5">
+  <div class="slide-inner">
+    <p class="slide-label">5 of 8 · Team &amp; Knowledge Concept</p>
+    <h2>No single point of knowledge</h2>
+    <div class="tbl-wrap" style="margin-top:0.5rem;">
+    <table>
+      <thead><tr><th>Role</th><th>Name</th><th>Location</th><th>Critical area</th><th>Backup named by</th></tr></thead>
+      <tbody>
+        <tr><td>Project Director</td><td>Oluwaseun Adeyemi</td><td>Onsite Stuttgart</td><td>Programme delivery &amp; Ferrostahl relationship</td><td>Month 1</td></tr>
+        <tr><td>SAP Basis Lead</td><td>Marta Kowalczyk</td><td>Nearshore Kraków</td><td>HANA administration, landscape operations</td><td><strong>Day 1 (Piotr Nowak)</strong></td></tr>
+        <tr><td>HANA Migration Lead</td><td>Deepa Rajan</td><td>Nearshore Pune</td><td>CDS views, HANA compatibility, data migration</td><td>Month 1</td></tr>
+        <tr><td>ABAP/CDS Developer</td><td>Arjun Venkatesan</td><td>Nearshore Pune</td><td>Custom code, Z programs, BTP extensions</td><td>Month 2</td></tr>
+        <tr><td>Test Automation Lead</td><td>Nadia Klein</td><td>Nearshore Kraków</td><td>Regression suite, Tosca, CI/CD pipeline</td><td>Month 2</td></tr>
+        <tr><td>Change &amp; Knowledge Mgr</td><td>Lisa Berthold</td><td>Onsite (part-time)</td><td>Key user training, knowledge base, documentation</td><td>Month 1</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.7rem;">
+      <div style="flex:1; min-width:200px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.75rem 1rem; font-size:0.8rem;">
+        <strong>Shadow from day 1</strong> — every critical skill paired with a primary + named backup before the first knowledge transfer session. No single-expert dependency exists by month 3.
+      </div>
+      <div style="flex:1; min-width:200px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.75rem 1rem; font-size:0.8rem;">
+        <strong>Machine-readable knowledge base</strong> — all findings, CDS decisions and interface mappings captured in searchable OKF format. Ferrostahl keeps it at contract exit; queryable without 3C involvement.
+      </div>
+      <div style="flex:1; min-width:200px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.75rem 1rem; font-size:0.8rem;">
+        <strong>Exit test</strong> — before hypercare exit, each backup demonstrates independent operation for 48 hours. Undocumented knowledge does not count as transferred.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ S6 · REFERENCES ═════════════════════════════════════════════════ -->
+<section class="slide" id="s6">
+  <div class="slide-inner">
+    <p class="slide-label">6 of 8 · References</p>
+    <h2>Three verifiable references</h2>
+    <div class="ref-row" style="margin-top:0.6rem;">
+      <div class="ref-card">
+        <div class="ref-ind">Pharma · Regulated conversion · 2023–2024</div>
+        <div class="ref-title">Validated S/4HANA + HANA migration</div>
+        <div class="ref-nums">
+          <div class="ref-num">Cut-over downtime: <span>3.8 h</span></div>
+          <div class="ref-num">CDS views delivered: <span>100% tested</span></div>
+          <div class="ref-num">Fallback demonstrated: <span>≤90 min</span></div>
+          <div class="ref-num">Team size: <span>140 3C staff</span></div>
+        </div>
+        <p style="font-size:0.72rem; color:var(--muted); margin-top:0.5rem;">Relevance: comparable HANA complexity; TISAX-equivalent regulated compliance.</p>
+      </div>
+      <div class="ref-card">
+        <div class="ref-ind">Automotive · SAP AMS · 2022–ongoing</div>
+        <div class="ref-title">24/7 SAP application management, tier-1 OEM supplier</div>
+        <div class="ref-nums">
+          <div class="ref-num">P1 SLA met: <span>99.97% of incidents</span></div>
+          <div class="ref-num">Ticket volume reduced: <span>22% year-on-year (yr 2)</span></div>
+          <div class="ref-num">Availability delivered: <span>99.96%/month</span></div>
+          <div class="ref-num">Team size: <span>380 3C staff</span></div>
+        </div>
+        <p style="font-size:0.72rem; color:var(--muted); margin-top:0.5rem;">Relevance: same OEM just-in-time environment; directly comparable Lot B scope.</p>
+      </div>
+      <div class="ref-card">
+        <div class="ref-ind">Chemicals · Custom code · 2024</div>
+        <div class="ref-title">CDS view analysis &amp; custom code reduction</div>
+        <div class="ref-nums">
+          <div class="ref-num">Objects analyzed: <span>55,000+</span></div>
+          <div class="ref-num">Classification completed: <span>10 WD</span></div>
+          <div class="ref-num">Objects remediated: <span>automated, batch</span></div>
+          <div class="ref-num">Team size: <span>55 3C staff</span></div>
+        </div>
+        <p style="font-size:0.72rem; color:var(--muted); margin-top:0.5rem;">Relevance: directly comparable Ph 1 scope; same ABAP Test Cockpit methodology.</p>
+      </div>
+    </div>
+    <p style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem;">Full references including contact names available on request. Anonymised per RfP §5.</p>
+  </div>
+</section>
+
+<!-- ══ S7 · COMMERCIAL ═════════════════════════════════════════════════ -->
+<section class="slide" id="s7">
+  <div class="slide-inner">
+    <p class="slide-label">7 of 8 · Commercial Proposal</p>
+    <h2>Price summary &amp; rates</h2>
+    <div class="lot-row" style="margin-block:0.5rem;">
+      <div class="lot-card">
+        <div class="lot-label">Lot A · Fixed Price</div>
+        <div class="lot-name">HANA Completion</div>
+        <div class="lot-fig">EUR 2,350,000</div>
+        <div class="lot-note">25% at risk · 1 re-baselining at M1 (±12%)</div>
+      </div>
+      <div class="lot-card">
+        <div class="lot-label">Lot B · Service</div>
+        <div class="lot-name">Run on HANA</div>
+        <div class="lot-fig">EUR 92,500/mo</div>
+        <div class="lot-note">3-year initial term · EUR 1.11M/year · SLA credits</div>
+      </div>
+      <div class="lot-card">
+        <div class="lot-label">Lot C · Optional Fixed</div>
+        <div class="lot-name">Path beyond HANA</div>
+        <div class="lot-fig">EUR 175,000</div>
+        <div class="lot-note">8-week assessment · single deliverable milestone</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <div style="flex:2; min-width:260px;">
+        <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Location</th><th>Day rate</th><th>% effort</th></tr></thead>
+          <tbody>
+            <tr><td>Project Director</td><td>Onsite</td><td>EUR 1,620</td><td>12%</td></tr>
+            <tr><td>Solution Architect / Basis Lead</td><td>Onsite / Nearshore</td><td>EUR 1,050–1,380</td><td>22%</td></tr>
+            <tr><td>Senior Consultant (HANA/ABAP/Test)</td><td>Nearshore</td><td>EUR 620</td><td>51%</td></tr>
+            <tr><td>Operations Specialist</td><td>Offshore</td><td>EUR 380</td><td>15%</td></tr>
+            <tr><td><strong>Blended rate</strong></td><td></td><td><strong>EUR 710</strong></td><td></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div style="flex:1; min-width:180px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.75rem 1rem; font-size:0.8rem; display:flex; flex-direction:column; gap:0.4rem;">
+        <strong>Contract model</strong>
+        <div>Lot A: <strong>3C.FixedScope</strong> — milestone payments, acceptance evidence, 60-day cancellation notice</div>
+        <div>Lot B: Multi-year service, ticket volume corridor, annual improvement plan</div>
+        <div>Lot C: Fixed-price, single milestone on delivery</div>
+        <div style="color:var(--muted);">Payment &amp; indexation per existing framework agreement</div>
+      </div>
+    </div>
+    <p style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem;"><strong>Deviations: none.</strong> All commercial requirements met.</p>
+  </div>
+</section>
+
+<!-- ══ S8 · RISK REGISTER ══════════════════════════════════════════════ -->
+<section class="slide" id="s8">
+  <div class="slide-inner">
+    <p class="slide-label">8 of 8 · Risk Register</p>
+    <h2>Five critical risks &amp; mitigations</h2>
+    <div class="risk-list" style="margin-top:0.5rem;">
+      <div class="risk-row">
+        <span class="badge-num">1</span>
+        <div><div class="risk-title">CDS view scope wider than 40 documented objects</div>
+        <div class="risk-mit">Mitigation: Ph 1 uses full-landscape automated scanner, not documentation sampling. Re-baselining gate at M1 covers any scope extension found — priced transparently.</div></div>
+      </div>
+      <div class="risk-row">
+        <span class="badge-num">2</span>
+        <div><div class="risk-title">SEQ-Master interface disturbance during cut-over</div>
+        <div class="risk-mit">Mitigation: SEQ-Master frozen in read-only replay mode during cut-over window; dedicated monitor confirms zero-loss. Practiced in all 3 dress rehearsals.</div></div>
+      </div>
+      <div class="risk-row">
+        <span class="badge-num">3</span>
+        <div><div class="risk-title">Single knowledge-holder for SAP Basis and HANA administration</div>
+        <div class="risk-mit">Mitigation: Two named 3C Basis staff shadow each other from Day 1. Ferrostahl IT has read access to the knowledge base at all times, independent of 3C personnel.</div></div>
+      </div>
+      <div class="risk-row">
+        <span class="badge-num">4</span>
+        <div><div class="risk-title">HANA test instance under-specification</div>
+        <div class="risk-mit">Mitigation: Sizing assessment is part of Ph 1; right-sizing priced at M1 if needed. Rehearsals use production-representative data subset, not full production data.</div></div>
+      </div>
+      <div class="risk-row">
+        <span class="badge-num">5</span>
+        <div><div class="risk-title">Scheduling collision with provider cut-over (early 2027)</div>
+        <div class="risk-mit">Mitigation: HANA go-live June 2027 — ≥3 months after provider cut-over. Any schedule change that closes this buffer is flagged to Ferrostahl IT immediately.</div></div>
+      </div>
+    </div>
+    <p style="font-size:0.75rem; color:var(--muted); margin-top:0.6rem;">All statements traceable to 3C knowledge bundles. Full references and team CVs available on request. · Response to RfP FS-IT-2026-117 · 3C, 2026-12-05</p>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<script>
+// Highlight active nav dot on scroll
+const deck = document.querySelector('.deck');
+const slides = [...document.querySelectorAll('.slide')];
+const dots   = [...document.querySelectorAll('.nav-dots a')];
+function update() {
+  const mid = deck.scrollTop + deck.clientHeight / 2;
+  let active = 0;
+  slides.forEach((s, i) => { if (s.offsetTop <= mid) active = i; });
+  dots.forEach((d, i) => d.classList.toggle('active', i === active));
+}
+deck.addEventListener('scroll', update, { passive: true });
+update();
+</script>
