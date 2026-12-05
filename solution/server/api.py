@@ -5,6 +5,7 @@ Run:  cd solution && .venv/bin/uvicorn server.api:app --host 127.0.0.1 --port 80
 """
 from __future__ import annotations
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -15,13 +16,13 @@ if __package__ in (None, ""):
 from fastapi import FastAPI, HTTPException, Query, Request  # noqa: E402
 from fastapi.exceptions import RequestValidationError  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import JSONResponse, PlainTextResponse  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 from starlette.exceptions import HTTPException as StarletteHTTPException  # noqa: E402
 
-from server.pi_core import indexer, log, policy, service, state  # noqa: E402
+from server.pi_core import indexer, log, output_check, policy, service, state  # noqa: E402
 from server.pi_core.db import connect, get_kv  # noqa: E402
-from server.pi_core.workspace import workspace_path  # noqa: E402
+from server.pi_core.workspace import make_workspace, start_run, workspace_path  # noqa: E402
 
 app = FastAPI(title="Proposal Intelligence API", version="1.0")
 app.add_middleware(
@@ -139,6 +140,225 @@ def access_log(persona: str, format: str = "json", limit: int = Query(1000, ge=1
         return PlainTextResponse(log.to_csv(rows), media_type="text/csv",
                                  headers={"Content-Disposition": "attachment; filename=access-log.csv"})
     return rows
+
+
+# --- Workspace: RfP upload, agent run, generated documents (local demo UI) -------------------
+
+UI_DIR = Path(__file__).resolve().parents[1] / "ui"
+DEFAULT_MODEL = "openrouter/~anthropic/claude-sonnet-latest"
+_RUNS: dict[str, dict] = {}
+_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
+
+
+def _workspace(persona: str) -> Path:
+    p = policy.get_persona(_persona_or_404(persona))
+    ws = workspace_path(p)
+    if not (ws / "opencode.json").is_file():
+        make_workspace(persona)
+    return ws
+
+
+def _safe_file(folder: Path, name: str) -> Path:
+    if not _NAME.fullmatch(name) or ".." in name:
+        raise HTTPException(400, {"error": "invalid_name", "detail": name})
+    path = folder / name
+    if path.resolve().parent != folder.resolve():
+        raise HTTPException(400, {"error": "invalid_name", "detail": name})
+    return path
+
+
+def _files(folder: Path) -> list[dict]:
+    if not folder.is_dir():
+        return []
+    return [{"name": f.name, "size": f.stat().st_size, "modified": f.stat().st_mtime}
+            for f in sorted(folder.iterdir()) if f.is_file()]
+
+
+class RfpBody(BaseModel):
+    persona: str
+    filename: str
+    content: str
+
+
+@app.post("/api/rfp")
+def upload_rfp(body: RfpBody):
+    ws = _workspace(body.persona)
+    if not body.filename.lower().endswith(".md"):
+        raise HTTPException(400, {"error": "invalid_format", "detail": "only .md files"})
+    if not body.content.strip():
+        raise HTTPException(400, {"error": "empty_file", "detail": body.filename})
+    path = _safe_file(ws / "input", body.filename)
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(body.content, encoding="utf-8")
+    log.log_access(body.persona, "ui:upload_rfp", query=body.filename)
+    return {"persona": body.persona, "file": body.filename, "inputs": _files(ws / "input")}
+
+
+@app.get("/api/inputs")
+def inputs(persona: str):
+    return _files(_workspace(persona) / "input")
+
+
+@app.get("/api/inputs/{name}")
+def input_file(name: str, persona: str):
+    path = _safe_file(_workspace(persona) / "input", name)
+    if not path.is_file():
+        raise HTTPException(404, {"error": "not_found", "detail": name})
+    return PlainTextResponse(path.read_text(encoding="utf-8"))
+
+
+class GenerateBody(BaseModel):
+    persona: str
+    rfp: str | None = None
+    notes: str = ""
+    skill: str = "bid-builder"
+    model: str = DEFAULT_MODEL
+    mode: str = "only"          # only = selected bundles only; focus = all bundles, selected ones first
+    customer: str | None = None
+
+
+def _run_status(persona: str) -> dict:
+    run = _RUNS.get(persona)
+    if not run:
+        return {"state": "idle"}
+    code = run["proc"].poll()
+    if code is not None and "ended" not in run:
+        run["ended"] = time.time()
+    state_ = "running" if code is None else ("stopped" if run.get("stopped") else "done" if code == 0 else "failed")
+    return {"state": state_, "exit_code": code, "started": run["started"], "model": run["model"],
+            "elapsed": round((run.get("ended") or time.time()) - run["started"])}
+
+
+@app.post("/api/generate")
+def generate(body: GenerateBody):
+    ws = _workspace(body.persona)
+    if _run_status(body.persona)["state"] == "running":
+        raise HTTPException(409, {"error": "already_running", "detail": body.persona})
+    if body.skill not in ("bid-builder", "proposal-strategy"):
+        raise HTTPException(400, {"error": "invalid_skill", "detail": body.skill})
+    make_workspace(body.persona)  # refresh config and skills from the template
+    src = f"the RfP in input/{_safe_file(ws / 'input', body.rfp).name}" if body.rfp else "the request in input/"
+    msg = f"Use the {body.skill} skill to build the full proposal (A, B, C) for {src}."
+    if body.customer:
+        msg += f"\nThe customer account bundle is {body.customer}."
+    if body.mode == "focus":
+        focus = state.get_selection(body.persona)
+        state.set_selection(body.persona, [b["id"] for b in service.list_bundles(body.persona)])
+        msg += ("\nAll bundles are connected. Focus on these bundles and prefer their evidence: "
+                + ", ".join(focus) + ". Use the other bundles only to close gaps.")
+    elif body.mode != "only":
+        raise HTTPException(400, {"error": "invalid_mode", "detail": body.mode})
+    msg += ("\nMark every point you could not support from the bundles as a gap containing the words "
+            "'Nicht dokumentiert' and name the bundle and contact person to ask.")
+    if body.notes.strip():
+        msg += "\n\nNotes from the sales colleague (emphasise, not evidence):\n" + body.notes.strip()
+    proc = start_run(ws, msg, body.model)
+    _RUNS[body.persona] = {"proc": proc, "started": time.time(), "model": body.model}
+    log.log_access(body.persona, "ui:generate", query=body.skill)
+    return {"persona": body.persona, **_run_status(body.persona)}
+
+
+@app.get("/api/run")
+def run_status(persona: str):
+    ws = _workspace(persona)
+    tail = ""
+    if (ws / "run.log").is_file():
+        tail = (ws / "run.log").read_text(encoding="utf-8", errors="replace")[-4000:]
+    return {"persona": persona, **_run_status(persona), "log_tail": tail, "outputs": _files(ws / "output")}
+
+
+@app.get("/api/outputs")
+def outputs(persona: str):
+    return _files(_workspace(persona) / "output")
+
+
+@app.get("/api/outputs/{name}")
+def output_file(name: str, persona: str):
+    path = _safe_file(_workspace(persona) / "output", name)
+    if not path.is_file():
+        raise HTTPException(404, {"error": "not_found", "detail": name})
+    if path.suffix == ".html":
+        return HTMLResponse(path.read_text(encoding="utf-8"))
+    return PlainTextResponse(path.read_text(encoding="utf-8"))
+
+
+@app.post("/api/run/stop")
+def run_stop(persona: str):
+    _persona_or_404(persona)
+    run = _RUNS.get(persona)
+    if not run or run["proc"].poll() is not None:
+        raise HTTPException(409, {"error": "not_running", "detail": persona})
+    run["proc"].kill()
+    run["proc"].wait(timeout=10)
+    run["stopped"] = True
+    log.log_access(persona, "ui:stop_run")
+    return {"persona": persona, **_run_status(persona)}
+
+
+class OutputBody(BaseModel):
+    persona: str
+    content: str
+
+
+@app.put("/api/outputs/{name}")
+def save_output(name: str, body: OutputBody):
+    path = _safe_file(_workspace(body.persona) / "output", name)
+    if not path.is_file():
+        raise HTTPException(404, {"error": "not_found", "detail": name})
+    path.write_text(body.content, encoding="utf-8")
+    log.log_access(body.persona, "ui:edit_output", query=name)
+    return {"persona": body.persona, "file": name, "size": len(body.content.encode())}
+
+
+@app.post("/api/check")
+def check(persona: str, file: str):
+    p = _persona_or_404(persona)
+    audience = "customer" if file.startswith("A.") else "internal"
+    ws = _workspace(p)
+    decomposition = ("01-decomposition.json" if audience == "customer"
+                     and (ws / "output" / "01-decomposition.json").is_file() else "")
+    return {"audience": audience,
+            **output_check.check_workspace_output(p, file, audience=audience, decomposition=decomposition)}
+
+
+@app.get("/api/concept")
+def concept(persona: str, ref: str):
+    bundle, sep, cid = ref.partition(":")
+    if not sep:
+        raise HTTPException(400, {"error": "invalid_ref", "detail": ref})
+    out = service.open_concept(_persona_or_404(persona), bundle, cid)
+    if out.get("error"):
+        raise HTTPException(404, {"error": "not_found", "detail": "In den gewählten Bundles nicht dokumentiert"})
+    return out
+
+
+@app.get("/api/account")
+def account(persona: str, bundle: str):
+    """Customer briefing: grouped index of the account bundle plus key concepts the persona may see."""
+    p = _persona_or_404(persona)
+    idx = service.get_bundle_index(p, bundle)
+    if idx.get("error"):
+        raise HTTPException(404, {"error": "not_found", "detail": "Bundle nicht verfügbar oder nicht verbunden"})
+    sections, current = [], None
+    for line in idx["index"].splitlines():
+        if line.startswith("#"):
+            current = {"title": line.lstrip("# ").strip(), "items": []}
+            sections.append(current)
+        elif line.startswith("* [") and current is not None:
+            m = re.match(r"\* \[(.+?)\] `([^`]+)`(?: - (.*))?", line)
+            if m:
+                current["items"].append({"title": m.group(1), "ref": m.group(2), "description": m.group(3) or ""})
+    key = {}
+    for name in ("profile/company-profile", "relationship/customer-contacts-assessment"):
+        c = service.open_concept(p, bundle, name)
+        if not c.get("error"):
+            key[name] = c
+    return {"bundle": bundle, "sections": [s for s in sections if s["items"]], "key": key}
+
+
+@app.get("/", include_in_schema=False)
+def ui_index():
+    return FileResponse(UI_DIR / "index.html")
 
 
 @app.get("/api/health")

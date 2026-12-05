@@ -65,6 +65,32 @@ def make_workspace(persona_id: str) -> Path:
 
 
 def launch_workspace(workspace: Path) -> int:
+    executable, env = opencode_runtime(workspace)
+    return subprocess.call([executable, "--standalone", str(workspace)], cwd=workspace, env=env)
+
+
+def _load_dotenv(env: dict) -> None:
+    """Fill missing variables from solution/.env (e.g. OPENROUTER_API_KEY) without overriding."""
+    dotenv = SOLUTION_DIR / ".env"
+    if not dotenv.is_file():
+        return
+    for line in dotenv.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and key and not key.startswith("#") and not env.get(key):
+            env[key] = value.strip().strip('"').strip("'")
+
+
+def start_run(workspace: Path, message: str, model: str) -> subprocess.Popen:
+    """Start a headless OpenCode run in the persona workspace; output goes to <workspace>/run.log."""
+    executable, env = opencode_runtime(workspace)
+    log_file = open(workspace / "run.log", "w", encoding="utf-8")
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    return subprocess.Popen(
+        [executable, "run", "--standalone", "--auto", "-m", model, "--title", "ui-run", message],
+        cwd=workspace, env=env, stdout=log_file, stderr=subprocess.STDOUT, creationflags=flags)
+
+
+def opencode_runtime(workspace: Path) -> tuple[str, dict]:
     executable = shutil.which("opencode") or shutil.which("opencode2")
     if not executable:
         name = "opencode.exe" if os.name == "nt" else "opencode"
@@ -79,4 +105,5 @@ def launch_workspace(workspace: Path) -> int:
     for name in ("CONFIG", "DATA", "STATE", "CACHE"):
         env[f"XDG_{name}_HOME"] = str(runtime / name.lower())
     env["OPENCODE_DB"] = str(runtime / "session.db")
-    return subprocess.call([executable, "--standalone", str(workspace)], cwd=workspace, env=env)
+    _load_dotenv(env)
+    return executable, env

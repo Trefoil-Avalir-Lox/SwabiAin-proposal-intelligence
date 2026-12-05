@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposal Intelligence</title>
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #e3e3e8;
+    --accent: #0a66d8; --accent-soft: #e8f1fd; --ok: #1f8a4c; --ok-soft: #e6f5ec;
+    --bad: #c4314b; --bad-soft: #fbe9ec; --warn: #a86200; --warn-soft: #fdf2e1;
+    --radius: 14px; --gap: 16px; --font: -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111113; --card: #1c1c1f; --text: #f2f2f4; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #4a9bff; --accent-soft: #16263d; --ok: #3fbf74; --ok-soft: #13291d;
+      --bad: #ff6b81; --bad-soft: #33161c; --warn: #f0a640; --warn-soft: #33260f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 var(--font); background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px;
+    padding: 12px 28px; background: color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
+  nav { display: flex; gap: 4px; flex: 1; }
+  nav button { background: none; border: 0; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
+  nav button.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  nav button:disabled { opacity: .4; cursor: default; }
+  .who { font-size: 13px; color: var(--muted); text-align: right; }
+  .who b { color: var(--text); display: block; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px; }
+  h2 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--gap); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .stack > * + * { margin-top: var(--gap); }
+  button.btn { font: inherit; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 600; }
+  button.btn.secondary { background: var(--accent-soft); color: var(--accent); }
+  button.btn.ghost { background: none; color: var(--muted); border: 1px solid var(--line); }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  input[type=text], input[type=password], select, textarea { font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; width: 100%; }
+  textarea { min-height: 80px; resize: vertical; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.muted { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .tile { display: flex; flex-direction: column; gap: 8px; transition: border-color .15s; }
+  .tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .tile h3 { margin: 0; font-size: 16px; }
+  .tile .desc { color: var(--muted); font-size: 14px; flex: 1; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .switch { position: relative; width: 44px; height: 26px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: var(--line); border-radius: 999px; cursor: pointer; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px #0003; }
+  .switch input:checked + span { background: var(--ok); }
+  .switch input:checked + span::before { transform: translateX(18px); }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: var(--radius); padding: 36px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .persona { cursor: pointer; }
+  .persona:hover { border-color: var(--accent); }
+  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow: auto; white-space: pre-wrap; }
+  .cmd { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; display: block; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr.allowed td:first-child { box-shadow: inset 3px 0 var(--ok); }
+  tr.denied td:first-child { box-shadow: inset 3px 0 var(--bad); }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { padding: 8px 0; display: flex; gap: 10px; align-items: center; color: var(--muted); }
+  .steps li.done { color: var(--text); }
+  .steps li .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+  .steps li.done .dot { background: var(--ok); border-color: var(--ok); }
+  .steps li.active .dot { border-color: var(--accent); border-top-color: transparent; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .steps li.active .dot { animation: none; } }
+  .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); transition: width .5s; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button { font: inherit; background: none; border: 0; padding: 10px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  iframe { width: 100%; height: 75vh; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .md h1, .md h2, .md h3 { letter-spacing: -.01em; margin: 1.2em 0 .4em; }
+  .md h1 { font-size: 22px; } .md h2 { font-size: 19px; } .md h3 { font-size: 16px; }
+  .md table { margin: 12px 0; }
+  .banner { padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 14px; }
+  .banner.info { background: var(--accent-soft); color: var(--accent); }
+  .err { background: var(--bad-soft); color: var(--bad); }
+  .footerbar { position: sticky; bottom: 0; margin-top: 24px; padding: 14px 20px; display: flex; gap: 12px; align-items: center;
+    background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: var(--radius); }
+  .hidden { display: none !important; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 92vw); background: var(--card); border-left: 1px solid var(--line);
+    box-shadow: -8px 0 30px #0003; z-index: 15; padding: 24px; overflow: auto; }
+  .ref { color: var(--accent); cursor: pointer; text-decoration: underline dotted; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  mark.gap, .gapbox { background: #ffe58a; color: #3a2c00; border-radius: 4px; padding: 0 3px; }
+  .gapbox { display: block; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+  .internal { border: 2px solid var(--bad); position: relative; }
+  .internal::before { content: "INTERN – NICHT AN KUNDEN"; position: absolute; top: 40%; left: 50%; transform: translate(-50%,-50%) rotate(-20deg);
+    font-size: 54px; font-weight: 800; color: var(--bad); opacity: .07; white-space: nowrap; pointer-events: none; }
+  .finding { padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 14px; }
+  .finding.e { background: var(--bad-soft); color: var(--bad); } .finding.w { background: var(--warn-soft); color: var(--warn); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { font: inherit; border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--muted); }
+  .seg button.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .cust { cursor: pointer; } .cust.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 10px 18px; border-radius: 999px; font-size: 14px; z-index: 20; }
+  .split { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Proposal Intelligence</h1>
+  <nav id="nav"></nav>
+  <div class="who" id="who"></div>
+</header>
+<main id="app"></main>
+<div id="toast" class="toast hidden"></div>
+<aside id="drawer" class="drawer hidden"></aside>
+
+<script>
+const API = location.origin.startsWith("http") ? "" : "http://127.0.0.1:8000";
+const S = { persona: null, personas: [], bundles: [], rfp: null, notes: "", view: "login", poll: null, resultTab: null, customer: null, mode: "only" };
+const VIEWS = [
+  ["login", "Anmelden"], ["customer", "1 · Kunde"], ["request", "2 · Anfrage"], ["knowledge", "3 · Schwerpunkte"],
+  ["generate", "4 · Erstellung"], ["result", "5 · Angebot"], ["log", "Zugriffsprotokoll"],
+];
+
+// ---------- helpers ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, { headers: { "Content-Type": "application/json" }, ...opts,
+    body: opts.body && typeof opts.body !== "string" ? JSON.stringify(opts.body) : opts.body });
+  const type = res.headers.get("content-type") || "";
+  const data = type.includes("json") ? await res.json() : await res.text();
+  if (!res.ok) throw new Error((data && data.error) ? `${data.error}: ${JSON.stringify(data.detail)}` : res.statusText);
+  return data;
+}
+const q = p => `persona=${encodeURIComponent(S.persona.id)}` + (p ? "&" + p : "");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 2600); }
+function fail(e) { console.error(e); toast("Fehler: " + e.message); }
+const fmtTime = ts => ts ? new Date((typeof ts === "number" ? ts * 1000 : ts)).toLocaleString("de-DE") : "–";
+const isAccount = b => b.group === "account" || b.id.startsWith("account/");
+
+function md(text) {
+  // Minimal Markdown: headings, tables, lists, code, bold/italic, links, frontmatter.
+  text = text.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const lines = text.split(/\r?\n/); const out = []; let i = 0;
+  const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|\W)\*([^*]+)\*/g, "$1<i>$2</i>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<pre>${esc(buf.join("\n"))}</pre>`); continue; }
+    const h = l.match(/^(#{1,6})\s+(.*)/); if (h) { out.push(`<h${Math.min(h[1].length, 3)}>${inline(h[2])}</h${Math.min(h[1].length, 3)}>`); i++; continue; }
+    if (/^\s*\|/.test(l)) { const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+      out.push("<table><thead><tr>" + cells(body[0]).map(c => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>" +
+        body.slice(1).map(r => "<tr>" + cells(r).map(c => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>"); continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) { const ordered = /^\s*\d+\./.test(l); const buf = [];
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) buf.push(lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, ""));
+      out.push(`<${ordered ? "ol" : "ul"}>` + buf.map(b => `<li>${inline(b)}</li>`).join("") + `</${ordered ? "ol" : "ul"}>`); continue; }
+    if (/^>\s?/.test(l)) { out.push(`<blockquote class="meta">${inline(l.replace(/^>\s?/, ""))}</blockquote>`); i++; continue; }
+    if (l.trim() === "") { i++; continue; }
+    const buf = []; while (i < lines.length && lines[i].trim() && !/^(#|\s*\||```|\s*([-*]|\d+\.)\s)/.test(lines[i])) buf.push(lines[i++]);
+    out.push(`<p>${inline(buf.join(" "))}</p>`);
+  }
+  return `<div class="md">${out.join("\n")}</div>`;
+}
+
+// ---------- shell ----------
+function renderNav() {
+  $("#nav").innerHTML = VIEWS.map(([id, label]) =>
+    `<button data-v="${id}" class="${S.view === id ? "active" : ""}" ${!S.persona && id !== "login" ? "disabled" : ""}>${label}</button>`).join("");
+  $("#nav").onclick = e => { const v = e.target.dataset.v; if (v && !e.target.disabled) go(v); };
+  $("#who").innerHTML = S.persona ? `<b>${esc(S.persona.name)}</b>${esc(S.persona.role)} · ${esc(S.persona.team || "–")} · <a href="#" id="logout">Abmelden</a>` : "";
+  const lo = $("#logout"); if (lo) lo.onclick = e => { e.preventDefault(); S.persona = null; S.rfp = null; go("login"); };
+}
+function go(view) { S.view = view; clearInterval(S.poll); S.poll = null; renderNav(); VIEW_FN[view]().catch(fail); window.scrollTo(0, 0); }
+
+// ---------- 0 login ----------
+async function viewLogin() {
+  S.personas = await api("/api/personas");
+  $("#app").innerHTML = `
+    <h2>Anmelden</h2><p class="sub">Simuliertes Login: Jede Persona sieht nur, was die Zugriffsregeln im Backend erlauben.</p>
+    <div class="grid">${S.personas.map(p => `
+      <div class="card persona" data-id="${esc(p.id)}">
+        <h3 style="margin:0">${esc(p.name)}</h3>
+        <div class="meta">${esc(p.role)} · Team ${esc(p.team || "–")}</div>
+        <div class="meta" style="margin-top:8px">Workspace: <code>${esc(p.workspace_path)}</code></div>
+      </div>`).join("")}</div>
+    <p class="meta" style="margin-top:24px" id="health"></p>`;
+  $("#app").onclick = e => { const c = e.target.closest(".persona"); if (c) login(c.dataset.id); };
+  api("/api/health").then(h => $("#health").textContent = `Backend verbunden · Index-Alter ${h.index_age ?? "–"} s`).catch(() => $("#health").textContent = "Backend nicht erreichbar");
+}
+async function login(id) {
+  S.persona = S.personas.find(p => p.id === id);
+  S.prefs = await api(`/api/preferences?${q()}`).catch(() => null);
+  S.customer = null; S.rfp = null;
+  go("customer");
+}
+
+// ---------- sources drawer + ref/gap helpers ----------
+const REF_RE = /\b((?:account|portfolio)\/[a-z0-9-]+):([a-z0-9][a-z0-9\/_.-]*[a-z0-9])/g;
+const GAP_RE = /(nicht dokumentiert|not documented|bitte prüfen|to be confirmed|tbd)/gi;
+function linkify(html) {
+  // operate on rendered HTML text segments only (not inside tags)
+  return html.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(REF_RE, r => `<span class="ref" data-ref="${r}">${r}</span>`)
+    .replace(GAP_RE, g => `<mark class="gap">${g}</mark>`) + "<");
+}
+const sensBadge = s => s === "confidential" ? `<span class="badge bad">🔒 confidential</span>` : s === "internal" ? `<span class="badge warn">internal</span>` : `<span class="badge ok">${esc(s || "public")}</span>`;
+function bundleContact(bundleId) {
+  const b = (S.bundlesCache || []).find(x => x.id === bundleId);
+  return b ? `<div class="card" style="margin-top:12px"><b>Wen fragen?</b><div class="meta">${esc(b.owner_team || "")}${b.owner_lead ? "<br>" + esc(b.owner_lead) : ""}</div></div>` : "";
+}
+async function openRef(ref) {
+  const d = $("#drawer"); d.classList.remove("hidden"); d.innerHTML = `<p class="meta">Lade ${esc(ref)} …</p>`;
+  try {
+    if (!S.bundlesCache) S.bundlesCache = await api(`/api/bundles?${q()}`);
+    const c = await api(`/api/concept?${q("ref=" + encodeURIComponent(ref))}`);
+    const fm = c.frontmatter || {};
+    d.innerHTML = `<div class="row" style="justify-content:space-between"><span class="badge muted">${esc(c.bundle)}</span><button class="btn ghost" id="dclose">Schließen</button></div>
+      <h2 style="margin-top:12px">${esc(c.title)}</h2>
+      <div class="row">${sensBadge(fm.sensitivity)}${fm.type ? `<span class="badge muted">${esc(fm.type)}</span>` : ""}${fm.maturity ? `<span class="badge">${esc(fm.maturity)}</span>` : ""}${c.stale ? `<span class="badge warn">Veraltet</span>` : ""}</div>
+      ${fm.sensitivity === "confidential" ? `<div class="banner" style="margin-top:12px">Nur zur Vorbereitung – darf nie im Kundenangebot erscheinen</div>` : ""}
+      <p class="meta"><code>${esc(c.ref)}</code></p>${linkify(md(c.body))}${bundleContact(c.bundle)}`;
+  } catch (e) {
+    d.innerHTML = `<button class="btn ghost" id="dclose">Schließen</button><h3>${esc(ref)}</h3><p class="banner">In den gewählten Bundles nicht dokumentiert</p>`;
+  }
+  $("#dclose").onclick = () => d.classList.add("hidden");
+}
+document.addEventListener("click", e => { const r = e.target.closest("[data-ref]"); if (r) { e.preventDefault(); openRef(r.dataset.ref); } });
+
+// ---------- 1 customer ----------
+async function viewCustomer() {
+  S.bundles = S.bundlesCache = await api(`/api/bundles?${q()}`);
+  const accounts = S.bundles.filter(isAccount);
+  const mine = b => S.persona.team && b.id.endsWith("/" + S.persona.team);
+  accounts.sort((a, b) => mine(b) - mine(a));
+  $("#app").innerHTML = `<h2>Meine Kunden</h2><p class="sub">Kunden auswählen. Angezeigt wird nur, was ${esc(S.persona.name)} sehen darf.</p>
+    ${S.persona.role === "new_employee" ? `<div class="banner" style="margin-bottom:16px">Öffentlicher Zugang – nur öffentliche Inhalte</div>` : ""}
+    <div class="grid">${accounts.map(b => `<div class="card cust ${S.customer === b.id ? "on" : ""}" data-c="${esc(b.id)}">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(b.title)}</h3>${mine(b) ? `<span class="badge ok">Mein Kunde</span>` : ""}</div>
+      <div class="meta">${b.size_visible} sichtbare Einträge · Stand ${esc(b.last_update || "–")}</div>
+      <div class="meta">${esc(b.owner_team || "")}</div></div>`).join("")}</div>
+    <div id="brief" style="margin-top:24px"></div>`;
+  $("#app").querySelectorAll("[data-c]").forEach(el => el.onclick = () => { S.customer = el.dataset.c; viewCustomer().catch(fail); });
+  if (S.customer) briefing(S.customer).catch(fail);
+}
+async function briefing(bundle) {
+  const a = await api(`/api/account?${q("bundle=" + encodeURIComponent(bundle))}`);
+  const box = k => { const c = a.key[k]; if (!c) return ""; const s = (c.frontmatter || {}).sensitivity;
+    return `<div class="card stack ${s === "confidential" ? "" : ""}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(c.title)}</h3>${sensBadge(s)}</div>
+      ${s === "confidential" ? `<div class="banner">🔒 Nur zur Vorbereitung – darf nie im Kundenangebot erscheinen</div>` : ""}
+      <div style="max-height:420px;overflow:auto">${linkify(md(c.body))}</div><span class="ref" data-ref="${esc(c.ref)}">${esc(c.ref)}</span></div>`; };
+  $("#brief").innerHTML = `<h2>Kundenlage</h2><p class="sub">Kurz aufbereitet aus dem Account-Bundle. Klick auf eine Quelle öffnet sie.</p>
+    <div class="split"><div class="stack">${box("profile/company-profile")}${box("relationship/customer-contacts-assessment")}</div>
+    <div class="card stack" style="align-self:start">${a.sections.map(sec => `<div><b>${esc(sec.title)}</b>${sec.items.map(i =>
+      `<div class="meta" style="margin-top:4px"><span class="ref" data-ref="${esc(i.ref)}">${esc(i.title)}</span><br>${esc(i.description)}</div>`).join("")}</div>`).join("")}</div></div>
+    <div class="footerbar"><span style="flex:1">Kunde: <b>${esc(bundle)}</b></span><button class="btn" id="tonext">Weiter zur Anfrage →</button></div>`;
+  $("#tonext").onclick = () => go("request");
+}
+
+// ---------- 1 request ----------
+function parseRfp(text) {
+  const title = (text.match(/^#\s+(.+)$/m) || [])[1] || "Ohne Titel";
+  const ids = [...new Set((text.match(/\b(?:[A-Z]{1,4}-)?(?:REQ|R|A|L)[-.]?\d+(?:\.\d+)*\b/g) || []))];
+  const lots = [...new Set((text.match(/\b(?:Lot|Los)\s+\d+[^\n|]*/gi) || []).map(s => s.trim().slice(0, 80)))];
+  const deadline = (text.match(/(?:deadline|frist|submission|abgabe)[^\n]*?(\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+\w+\s+\d{4})/i) || [])[1];
+  return { title, ids, lots, deadline };
+}
+async function viewRequest() {
+  const inputs = await api(`/api/inputs?${q()}`);
+  $("#app").innerHTML = `
+    <h2>Kundenanfrage</h2><p class="sub">RfP als Markdown hochladen. Die Datei landet im Workspace der Persona unter <code>input/</code>.</p>
+    ${S.persona.role === "new_employee" ? `<div class="banner" style="margin-bottom:16px">Öffentlicher Zugang – nur öffentliche Inhalte</div>` : ""}
+    <div class="split">
+      <div class="stack">
+        <label class="drop card" id="drop"><input type="file" accept=".md" id="file" hidden>
+          <b>.md-Datei hierher ziehen</b><br>oder klicken, um eine Datei zu wählen</label>
+        <div id="preview"></div>
+      </div>
+      <div class="card stack">
+        <h3 style="margin:0">Im Workspace</h3>
+        ${inputs.length ? inputs.map(f => `<div class="row" style="justify-content:space-between">
+          <span><code>${esc(f.name)}</code><br><span class="meta">${(f.size / 1024).toFixed(1)} KB · ${fmtTime(f.modified)}</span></span>
+          <button class="btn secondary" data-use="${esc(f.name)}">Verwenden</button></div>`).join("") : `<p class="meta">Noch keine Anfrage.</p>`}
+      </div>
+    </div>`;
+  const drop = $("#drop");
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); upload(e.dataTransfer.files[0]); };
+  $("#file").onchange = e => upload(e.target.files[0]);
+  $("#app").querySelectorAll("[data-use]").forEach(b => b.onclick = () => useRfp(b.dataset.use));
+  if (S.rfp) useRfp(S.rfp.name);
+}
+async function upload(file) {
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".md")) return toast("Falsches Format – bitte eine .md-Datei");
+  const content = await file.text();
+  if (!content.trim()) return toast("Die Datei ist leer");
+  await api("/api/rfp", { method: "POST", body: { persona: S.persona.id, filename: file.name, content } }).catch(fail);
+  toast("Anfrage gespeichert"); S.rfp = { name: file.name }; viewRequest().catch(fail);
+}
+async function useRfp(name) {
+  const text = await api(`/api/inputs/${encodeURIComponent(name)}?${q()}`);
+  const info = parseRfp(text); if (S.rfp?.name !== name) S.autoSuggested = false; S.rfp = { name, text, ...info };
+  const customer = S.bundlesCache?.find(b => isAccount(b) && text.toLowerCase().includes(b.id.split("/").pop()));
+  $("#preview").innerHTML = `<div class="card stack">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(info.title)}</h3><span class="badge">${esc(name)}</span></div>
+    <div class="row meta">${info.deadline ? `<span>Frist: <b>${esc(info.deadline)}</b></span>` : ""}
+      <span>${info.ids.length} Anforderungs-IDs</span><span>${info.lots.length} Lose</span></div>
+    ${info.lots.length ? `<div>${info.lots.map(l => `<span class="badge muted" style="margin:2px">${esc(l)}</span>`).join("")}</div>` : ""}
+    ${info.ids.length ? `<div>${info.ids.slice(0, 60).map(i => `<span class="badge" style="margin:2px">${esc(i)}</span>`).join("")}</div>` : ""}
+    <details><summary class="meta">Volltext anzeigen</summary>${md(text)}</details>
+    <div class="row"><button class="btn" id="next">Weiter zu Wissen →</button></div></div>`;
+  $("#next").onclick = () => go("knowledge");
+}
+
+// ---------- 2 knowledge ----------
+function rfpTopic(text) {
+  // Topic for bundle recommendation: bold lot/requirement titles of the RfP (fallback: headings).
+  const stop = new Set("the and for of to in a an with by on our your what we do not no is are be this that request proposal rfp lot requirements requirement mandatory optional".split(" "));
+  const bold = (text.match(/\*\*([^*]{3,60})\*\*/g) || []).map(b => b.replace(/\*/g, ""));
+  const src = bold.length ? bold.join(" ") : (text.match(/^#{2,3}\s+(.+)$/gm) || []).join(" ");
+  const words = src.replace(/[#\d.:()\/–,-]/g, " ").toLowerCase().split(/\s+/);
+  return [...new Set(words.filter(w => w.length > 3 && !stop.has(w) && !/^r\d+$/.test(w)))].slice(0, 12).join(" ");
+}
+function tile(b, sugg) {
+  const stale = b.stale_count > 0 ? `<span class="badge warn">Veraltet (${b.stale_count})</span>` : "";
+  const owner = b.owner_team ? (typeof b.owner_team === "string" ? b.owner_team : b.owner_team.name || JSON.stringify(b.owner_team)) : "";
+  const contacts = (b.contacts || b.owner_contacts || []).slice(0, 3);
+  return `<div class="card tile ${b.selected ? "on" : ""}" data-b="${esc(b.id)}">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+      <h3>${esc(b.title)}</h3>
+      <label class="switch" title="Verbinden / Trennen"><input type="checkbox" data-toggle="${esc(b.id)}" ${b.selected ? "checked" : ""}><span></span></label>
+    </div>
+    <div class="row">${sugg ? `<span class="badge ok">Empfohlen · ${sugg.hits} Treffer</span>` : ""}${stale}<span class="badge muted">${esc(b.id)}</span></div>
+    <div class="desc">${esc(b.description)}</div>
+    ${sugg ? `<div class="meta">${sugg.top.map(t => `• <b>${esc(t.title)}</b> <code>${esc(t.ref)}</code>`).join("<br>")}</div>` : ""}
+    <div class="meta">${b.size_visible} sichtbare Konzepte · Stand ${esc(b.last_update || "–")}${owner ? ` · Owner ${esc(owner)}` : ""}</div>
+    ${contacts.map(c => `<div class="meta">${esc(c.name)} – ${esc(c.role || "")}${c.email ? ` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}</div>`).join("")}
+  </div>`;
+}
+async function viewKnowledge() {
+  S.bundles = await api(`/api/bundles?${q()}`); S.bundlesCache = S.bundles;
+  const account = S.bundles.filter(isAccount), portfolio = S.bundles.filter(b => !isAccount(b));
+  $("#app").innerHTML = `
+    <h2>Wissen auswählen</h2><p class="sub">Verbundene Bundles stehen dem Agenten sofort zur Verfügung (kein Neustart). Nur berechtigte Inhalte werden gezählt.</p>
+    <div class="card row" style="margin-bottom:16px">
+      <input type="text" id="need" placeholder="Was brauchst du? z. B. „SEQ-Master“, „HANA cut-over fallback“, „outcome share“" style="flex:1">
+      <button class="btn" id="suggest">Vorschlagen</button>
+      <button class="btn ghost" id="reindex" title="Bundles neu indexieren">Neu indexieren</button>
+    </div>
+    <div id="suggestInfo"></div>
+    <h3>Kunden-Accounts</h3><div class="grid" id="acc">${account.map(b => tile(b)).join("")}</div>
+    <h3 style="margin-top:28px">Portfolio</h3><div class="grid" id="pf">${portfolio.map(b => tile(b)).join("")}</div>
+    <div class="card row" style="margin-top:24px;justify-content:space-between">
+      <div><b>Wie sollen die Bundles genutzt werden?</b><div class="meta" id="modeHint"></div></div>
+      <div class="seg" id="mode"><button data-m="only">Nur ausgewählte</button><button data-m="focus">Alle, Fokus auf ausgewählte</button></div>
+    </div>
+    <div class="card stack" style="margin-top:16px">
+      <b>Was soll besonders betont werden? Was weißt du, was die KI nicht weiß?</b>
+      <textarea id="notes" placeholder="z. B. Kunde legt Wert auf Übergabe ohne Unterbrechung …">${esc(S.notes)}</textarea>
+    </div>
+    <div class="footerbar"><span id="selSummary" style="flex:1"></span><button class="btn" id="create">Angebot erstellen →</button></div>`;
+  updateSummary();
+  $("#app").onchange = async e => {
+    const id = e.target.dataset.toggle; if (!id) return;
+    const sel = new Set(S.bundles.filter(b => b.selected).map(b => b.id));
+    e.target.checked ? sel.add(id) : sel.delete(id);
+    try { const r = await api("/api/selection", { method: "PUT", body: { persona: S.persona.id, bundles: [...sel] } });
+      S.bundles.forEach(b => b.selected = r.bundles.includes(b.id));
+      e.target.closest(".tile").classList.toggle("on", e.target.checked); updateSummary();
+      toast(e.target.checked ? `${id} verbunden` : `${id} getrennt`);
+    } catch (err) { e.target.checked = !e.target.checked; fail(err); }
+  };
+  $("#suggest").onclick = suggest; $("#need").onkeydown = e => e.key === "Enter" && suggest();
+  $("#reindex").onclick = async () => { const r = await api(`/api/reindex?${q()}`, { method: "POST" }).catch(fail);
+    if (r) { toast(`${r.bundles} Bundles · ${r.concepts} Konzepte · ${r.ms} ms`); viewKnowledge(); } };
+  $("#notes").oninput = e => S.notes = e.target.value;
+  const drawMode = () => { $("#mode").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.m === S.mode));
+    $("#modeHint").textContent = S.mode === "only" ? "Der Agent sucht ausschließlich in den verbundenen Bundles." : "Alle Bundles werden verbunden; die ausgewählten haben Vorrang, die übrigen schließen nur Lücken."; };
+  $("#mode").onclick = e => { if (e.target.dataset.m) { S.mode = e.target.dataset.m; drawMode(); } }; drawMode();
+  if (S.rfp?.text && !S.autoSuggested) { S.autoSuggested = true; $("#need").value = rfpTopic(S.rfp.text); suggest(); }
+  $("#create").onclick = () => go("generate");
+}
+function updateSummary() {
+  const sel = S.bundles.filter(b => b.selected), pf = sel.filter(b => !isAccount(b));
+  $("#selSummary").innerHTML = `<b>${sel.length}</b> verbunden: ${sel.map(b => `<span class="badge muted">${esc(b.id)}</span>`).join(" ") || "–"}` +
+    (pf.length < 4 ? `<div class="meta" style="color:var(--warn)">Eine schlüssige Lösung kombiniert meist mehrere Portfolio-Bundles.</div>` : "");
+}
+async function suggest() {
+  const topic = $("#need").value.trim(); if (!topic) return;
+  const res = await api(`/api/suggest?${q("q=" + encodeURIComponent(topic))}`).catch(fail); if (!res) return;
+  const byId = Object.fromEntries(res.map(r => [r.bundle_id, r]));
+  const rerender = (sel, list) => $(sel).innerHTML = list.sort((a, b) => (byId[b.id]?.score || 0) - (byId[a.id]?.score || 0)).map(b => tile(b, byId[b.id])).join("");
+  rerender("#acc", S.bundles.filter(isAccount)); rerender("#pf", S.bundles.filter(b => !isAccount(b)));
+  const unselected = res.filter(r => !r.selected).map(r => r.bundle_id);
+  $("#suggestInfo").innerHTML = `<div class="banner info row" style="margin-bottom:16px;justify-content:space-between">
+    <span>${res.length ? `${res.length} Bundles mit Treffern für „${esc(topic)}“` : `Keine sichtbaren Treffer für „${esc(topic)}“`}</span>
+    ${unselected.length ? `<button class="btn" id="connectAll">Empfohlene verbinden (${unselected.length})</button>` : ""}</div>`;
+  const ca = $("#connectAll"); if (ca) ca.onclick = async () => {
+    const sel = new Set([...S.bundles.filter(b => b.selected).map(b => b.id), ...unselected]);
+    await api("/api/selection", { method: "PUT", body: { persona: S.persona.id, bundles: [...sel] } }).catch(fail);
+    await viewKnowledge(); $("#need").value = topic; suggest();
+  };
+}
+
+// ---------- 3 generate ----------
+const STEPS = [
+  ["Auswahl geprüft", /list_bundles|get_preferences|preferences/i],
+  ["Anforderungen zerlegt", /decomposition|01-decomposition/i],
+  ["Kundenlage berücksichtigt", /open_concept|account\//i],
+  ["Bundles durchsucht", /search|get_links/i],
+  ["Evidenz gesammelt", /02-evidence|03-solution/i],
+  ["Dokumente geschrieben", /C\.md|B\.md|A\.html/i],
+  ["Prüfung bestanden", /check_output/i],
+];
+async function viewGenerate() {
+  const sel = (S.bundles.length ? S.bundles : await api(`/api/bundles?${q()}`)).filter(b => b.selected);
+  $("#app").innerHTML = `
+    <h2>Erstellung</h2><p class="sub">Der Agent (OpenCode + Skill <code>bid-builder</code>) arbeitet im Workspace von ${esc(S.persona.name)} und greift nur über die MCP-Tools auf Wissen zu.</p>
+    <div class="split">
+      <div class="card stack">
+        <div class="meta">Anfrage: <b>${esc(S.rfp?.name || "alle Dateien in input/")}</b></div>
+        <div class="meta">Bundles: ${sel.map(b => `<span class="badge muted">${esc(b.id)}</span>`).join(" ") || "–"}</div>
+        ${S.customer ? `<div class="meta">Kunde: <b>${esc(S.customer)}</b></div>` : ""}
+        <div class="meta">Modus: <b>${S.mode === "only" ? "Nur ausgewählte Bundles" : "Alle Bundles, Fokus auf ausgewählte"}</b></div>
+        ${S.notes ? `<div class="meta">Hinweise: ${esc(S.notes)}</div>` : ""}
+        <div class="row">
+          <select id="model" style="width:auto">
+            <option value="openrouter/~anthropic/claude-sonnet-latest">Claude Sonnet (OpenRouter)</option>
+            <option value="openrouter/~anthropic/claude-opus-latest">Claude Opus (OpenRouter)</option>
+            <option value="openrouter/z-ai/glm-5.3-flash">GLM 5.3 Flash (OpenRouter)</option>
+            <option value="openrouter/deepseek/deepseek-v4.1-flash">DeepSeek V4.1 Flash (OpenRouter)</option>
+            <option value="openrouter/~z-ai/glm-latest">GLM (OpenRouter)</option>
+            <option value="openrouter/~deepseek/deepseek-pro-latest">DeepSeek Pro (OpenRouter)</option>
+          </select>
+          <button class="btn" id="start">Angebot erstellen</button>
+          <button class="btn ghost hidden" id="stop">Abbrechen</button>
+          <span class="meta" id="state"></span>
+        </div>
+        <div class="bar"><div id="bar" style="width:0"></div></div>
+        <ul class="steps" id="steps">${STEPS.map(s => `<li><span class="dot"></span>${s[0]}</li>`).join("")}</ul>
+      </div>
+      <div class="card stack">
+        <b>Agent-Protokoll</b>
+        <pre id="logtail" style="max-height:420px;font-size:12px">–</pre>
+        <div class="meta">Alternativ interaktiv im Terminal:<code class="cmd">python -m server.cli make-workspace ${esc(S.persona.id)} --launch</code></div>
+      </div>
+    </div>`;
+  $("#start").onclick = async () => {
+    try { await api("/api/generate", { method: "POST", body: { persona: S.persona.id, rfp: S.rfp?.name || null, notes: S.notes, model: $("#model").value, mode: S.mode, customer: S.customer } });
+      toast("Agent gestartet"); } catch (e) { fail(e); }
+    pollRun();
+  };
+  $("#stop").onclick = async e => {
+    if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Wirklich abbrechen?"; e.target.classList.replace("ghost", "secondary"); return; }
+    await api(`/api/run/stop?${q()}`, { method: "POST" }).catch(fail); toast("Erstellung abgebrochen");
+    e.target.textContent = "Abbrechen"; delete e.target.dataset.sure; pollRun();
+  };
+  pollRun();
+}
+function pollRun() {
+  clearInterval(S.poll);
+  const tick = async () => {
+    if (S.view !== "generate") return clearInterval(S.poll);
+    const r = await api(`/api/run?${q()}`).catch(() => null); if (!r) return;
+    const text = r.log_tail + " " + r.outputs.map(o => o.name).join(" ");
+    let reached = 0; STEPS.forEach((s, i) => { if (s[1].test(text)) reached = i + 1; });
+    if (r.state === "done") reached = STEPS.length;
+    $("#steps").querySelectorAll("li").forEach((li, i) => { li.className = i < reached ? "done" : (i === reached && r.state === "running" ? "active" : ""); });
+    $("#bar").style.width = `${Math.round(100 * reached / STEPS.length)}%`;
+    $("#state").innerHTML = { idle: "Bereit", running: `<span class="badge">läuft · ${r.elapsed}s</span>`,
+      done: `<span class="badge ok">fertig · ${r.elapsed}s</span> <a href="#" id="toResult">Ergebnis öffnen →</a>`,
+      failed: `<span class="badge bad">Fehler (Exit ${r.exit_code})</span>`, stopped: `<span class="badge warn">abgebrochen</span>` }[r.state];
+    $("#start").disabled = r.state === "running"; $("#stop").classList.toggle("hidden", r.state !== "running");
+    const pre = $("#logtail"); pre.textContent = r.log_tail.replace(/\x1b\[[0-9;]*m/g, "") || "–"; pre.scrollTop = pre.scrollHeight;
+    const tr = $("#toResult"); if (tr) tr.onclick = e => { e.preventDefault(); go("result"); };
+    if (r.state !== "running") clearInterval(S.poll);
+  };
+  tick(); S.poll = setInterval(tick, 2500);
+}
+
+// ---------- 5 result: editor, sources, gaps, check, export ----------
+const DOC_LABEL = { "A.html": "A · Angebot (Kunde)", "B.md": "B · Interne Notiz", "C.md": "C · Source-Map (intern)",
+  "00-scope.md": "Scope", "01-decomposition.json": "Zerlegung", "02-evidence.md": "Evidenz", "03-solution.md": "Lösung" };
+const EDIT_CSS = `.pi-ref{background:#e8f1fd;color:#0a66d8;border-radius:3px;cursor:pointer;text-decoration:underline dotted}
+  mark.pi-gap{background:#ffe58a;color:#3a2c00;border-radius:3px;padding:0 2px} body{outline:none}`;
+function decorate(doc) {
+  const st = doc.createElement("style"); st.id = "pi-edit"; st.textContent = EDIT_CSS; doc.head.appendChild(st);
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const t = n.nodeValue; if (!REF_RE.test(t) && !GAP_RE.test(t)) continue; REF_RE.lastIndex = GAP_RE.lastIndex = 0;
+    const span = doc.createElement("span"); span.setAttribute("data-pi", "wrap");
+    span.innerHTML = esc(t).replace(REF_RE, r => `<span class="pi-ref" data-ref="${r}" contenteditable="false">${r}</span>`)
+      .replace(GAP_RE, g => `<mark class="pi-gap">${g}</mark>`);
+    n.replaceWith(span);
+  }
+}
+function serialize(doc) {
+  const clone = doc.documentElement.cloneNode(true);
+  clone.querySelector("#pi-edit")?.remove();
+  clone.querySelectorAll(".pi-ref,mark.pi-gap,[data-pi=wrap]").forEach(el => el.replaceWith(...el.childNodes));
+  clone.querySelector("body")?.removeAttribute("contenteditable");
+  return "<!DOCTYPE html>\n" + clone.outerHTML.replace(/<\/?span data-pi="wrap">/g, "");
+}
+function customerVersion(html) {
+  // Customer copy: no sources, no markings (refs are only for the sales colleague in the editor).
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll(".src").forEach(el => el.remove());
+  doc.querySelectorAll("th").forEach(th => { if (/^\s*(quelle|quellen|source|sources|belege?|evidence)\s*$/i.test(th.textContent)) th.remove(); });
+  doc.body.innerHTML = doc.body.innerHTML.replace(/\s*\[(?:account|portfolio)\/[a-z0-9-]+:[^\]\s]+\]/g, "");
+  return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+}
+function download(name, content, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function viewResult() {
+  const files = await api(`/api/outputs?${q()}`);
+  if (!S.bundlesCache) S.bundlesCache = await api(`/api/bundles?${q()}`);
+  if (!files.length) { $("#app").innerHTML = `<h2>Angebot</h2><p class="sub">Noch keine Dokumente im Workspace. Starte die Erstellung.</p><button class="btn" onclick="go('generate')">Zur Erstellung</button>`; return; }
+  const order = Object.keys(DOC_LABEL); files.sort((a, b) => (order.indexOf(a.name) + 1 || 99) - (order.indexOf(b.name) + 1 || 99));
+  S.resultTab = files.find(f => f.name === S.resultTab) ? S.resultTab : files[0].name;
+  const name = S.resultTab, internal = name !== "A.html", url = `/api/outputs/${encodeURIComponent(name)}?${q()}`;
+  $("#app").innerHTML = `<h2>Angebot</h2><p class="sub">Bearbeitbar. Unterstrichene Quellen anklicken, um sie nachzuvollziehen. <mark class="gap">Gelb</mark> = Lücke, bitte selbst recherchieren.</p>
+    <div class="tabs" id="tabs">${files.map(f => `<button data-f="${esc(f.name)}" class="${f.name === name ? "active" : ""}">${esc(DOC_LABEL[f.name] || f.name)}</button>`).join("")}</div>
+    <div class="split" style="grid-template-columns:3fr 1fr">
+      <div id="doc"></div>
+      <div class="stack" style="align-self:start;position:sticky;top:70px">
+        <div class="card stack">
+          ${internal ? `<span class="badge bad">🔒 INTERN – NICHT AN KUNDEN</span>` : `<span class="badge ok">Kundendokument</span>`}
+          <div class="row"><button class="btn secondary" id="save">Speichern</button>${internal ? `<button class="btn ghost" id="copy">Kopieren</button>` : ""}</div>
+        </div>
+        <div class="card stack">
+          <b>Prüfung &amp; Export</b>
+          <button class="btn" id="check">Prüfen (${internal ? "intern" : "Kunde"})</button>
+          <div id="findings" class="meta">Vor dem Export prüfen: erfundene Quellen, vertrauliche Inhalte, wörtliche Passagen, offene Anforderungen.</div>
+          <label class="row hidden" id="confirmRow" style="flex-wrap:nowrap"><input type="checkbox" id="confirm" style="width:auto">
+            <span>Ich habe das Dokument gegengecheckt – ${internal ? "es bleibt intern" : "keine internen Infos enthalten"}.</span></label>
+          <button class="btn" id="dl" disabled>${internal ? `Als Markdown exportieren (intern)` : "Als HTML exportieren"}</button>
+          ${internal ? "" : `<button class="btn" id="pdf" disabled>PDF exportieren</button>`}
+        </div>
+        <div class="card stack" id="gaps"></div>
+      </div>
+    </div>`;
+  $("#tabs").onclick = e => { const f = e.target.dataset.f; if (f) { S.resultTab = f; viewResult().catch(fail); } };
+  let getContent;
+  if (name.endsWith(".html")) {
+    const html = await api(url);
+    $("#doc").innerHTML = `<iframe id="ed" sandbox="allow-same-origin allow-modals" style="height:80vh"></iframe>`;
+    const fr = $("#ed"); fr.srcdoc = html;
+    await new Promise(r => fr.onload = r);
+    const doc = fr.contentDocument; decorate(doc); doc.body.contentEditable = "true";
+    doc.addEventListener("click", e => { const r = e.target.closest?.(".pi-ref"); if (r) { e.preventDefault(); openRef(r.dataset.ref); } });
+    getContent = () => serialize(doc);
+    gapList(doc.body.innerText);
+  } else {
+    const text = await api(url);
+    const raw = typeof text === "string" ? text : JSON.stringify(text, null, 2);
+    $("#doc").innerHTML = `<div class="card ${internal ? "internal" : ""}"><div class="row" style="justify-content:flex-end;margin-bottom:8px">
+      <div class="seg" id="vm"><button data-m="view" class="active">Ansicht</button><button data-m="edit">Bearbeiten</button></div></div>
+      <div id="view">${name.endsWith(".json") ? `<pre>${esc(raw)}</pre>` : linkify(md(raw))}</div>
+      <textarea id="src" class="hidden" style="min-height:70vh;font-family:ui-monospace,Consolas,monospace;font-size:13px">${esc(raw)}</textarea></div>`;
+    $("#vm").onclick = e => { const m = e.target.dataset.m; if (!m) return;
+      $("#vm").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.m === m));
+      if (m === "view") $("#view").innerHTML = name.endsWith(".json") ? `<pre>${esc($("#src").value)}</pre>` : linkify(md($("#src").value));
+      $("#view").classList.toggle("hidden", m === "edit"); $("#src").classList.toggle("hidden", m === "view"); };
+    getContent = () => $("#src").value;
+    gapList(raw);
+    const cp = $("#copy"); if (cp) cp.onclick = () => navigator.clipboard.writeText(getContent()).then(() => toast("In die Zwischenablage kopiert"));
+  }
+  $("#save").onclick = async () => { await api(url.split("?")[0], { method: "PUT", body: { persona: S.persona.id, content: getContent() } }).catch(fail);
+    toast("Gespeichert – bitte erneut prüfen"); resetExport(); };
+  const resetExport = () => { $("#dl").disabled = true; const p = $("#pdf"); if (p) p.disabled = true; $("#confirmRow").classList.add("hidden"); $("#confirm").checked = false; };
+  $("#check").onclick = async () => {
+    await api(url.split("?")[0], { method: "PUT", body: { persona: S.persona.id, content: getContent() } }).catch(fail);
+    const r = await api(`/api/check?${q("file=" + encodeURIComponent(name))}`, { method: "POST" }).catch(fail); if (!r) return;
+    const f = (r.files || [])[0] || {}; const errs = f.errors || [], warns = f.warnings || [];
+    const line = x => esc(typeof x === "string" ? x : [x.type || x.code, x.id, x.message || x.detail, x.ref, x.line ? "Zeile " + x.line : ""].filter(Boolean).join(" · "));
+    $("#findings").innerHTML = (r.error ? `<div class="finding e">${esc(r.error)}: ${esc(r.detail)}</div>` : "") +
+      (errs.length ? errs.map(x => `<div class="finding e">✕ ${line(x)}</div>`).join("") : `<div class="finding" style="background:var(--ok-soft);color:var(--ok)">✓ Keine Fehler (${f.citations ?? 0} Belege geprüft)</div>`) +
+      warns.slice(0, 8).map(x => `<div class="finding w">⚠ ${line(x)}</div>`).join("") + (warns.length > 8 ? `<div class="meta">+ ${warns.length - 8} weitere Hinweise</div>` : "");
+    const ok = !r.error && !errs.length;
+    $("#confirmRow").classList.toggle("hidden", !ok);
+    $("#confirm").onchange = e => { $("#dl").disabled = !e.target.checked; const p = $("#pdf"); if (p) p.disabled = !e.target.checked; };
+  };
+  $("#dl").onclick = () => internal ? download(name, getContent(), "text/markdown") : download("A.html", customerVersion(getContent()), "text/html");
+  const pdf = $("#pdf"); if (pdf) pdf.onclick = () => {
+    const w = window.open("", "_blank"); w.document.write(customerVersion(getContent())); w.document.title = "A"; w.document.close();
+    setTimeout(() => w.print(), 400);
+  };
+}
+function gapList(text) {
+  const lines = text.split(/\n|(?<=[.!?])\s+/).filter(l => GAP_RE.test(l)).map(l => l.trim()).filter(Boolean); GAP_RE.lastIndex = 0;
+  const contacts = (S.bundlesCache || []).filter(b => b.selected || !isAccount(b)).slice(0, 0);
+  $("#gaps").innerHTML = `<b>Lücken (${lines.length})</b>` + (lines.length ? lines.slice(0, 10).map(l => {
+    const refs = l.match(REF_RE) || []; const bundle = refs[0]?.split(":")[0] || guessBundle(l);
+    const b = (S.bundlesCache || []).find(x => x.id === bundle);
+    return `<div class="gapbox">${esc(l.slice(0, 220))}${b ? `<div style="margin-top:6px"><b>Wen fragen?</b> ${esc(b.owner_team || b.id)}${b.owner_lead ? " – " + esc(b.owner_lead) : ""}
+      ${b.selected ? "" : `<button class="btn secondary" style="padding:3px 8px;margin-top:4px" data-add="${esc(b.id)}">Bundle hinzufügen</button>`}</div>` : ""}</div>`;
+  }).join("") : `<div class="meta">Keine markierten Lücken gefunden.</div>`);
+  $("#gaps").querySelectorAll("[data-add]").forEach(btn => btn.onclick = async () => {
+    const sel = new Set([...S.bundlesCache.filter(x => x.selected).map(x => x.id), btn.dataset.add]);
+    const r = await api("/api/selection", { method: "PUT", body: { persona: S.persona.id, bundles: [...sel] } }).catch(fail);
+    if (r) { S.bundlesCache.forEach(x => x.selected = r.bundles.includes(x.id)); toast(btn.dataset.add + " verbunden"); btn.remove(); }
+  });
+}
+function guessBundle(text) {
+  const t = text.toLowerCase(); const map = { sap: "portfolio/sap", cloud: "portfolio/cloud", ki: "portfolio/ai", " ai": "portfolio/ai", robot: "portfolio/robotics",
+    web: "portfolio/web", betrieb: "portfolio/operations", operation: "portfolio/operations", preis: "portfolio/commercial-models", pric: "portfolio/commercial-models", kommerz: "portfolio/commercial-models" };
+  for (const k in map) if (t.includes(k)) return map[k];
+  return S.customer || null;
+}
+
+// ---------- log ----------
+async function viewLog() {
+  const rows = await api(`/api/log?${q("format=json&limit=500")}`);
+  $("#app").innerHTML = `<h2>Zugriffsprotokoll</h2><p class="sub">Aktivität von ${esc(S.persona.name)} – Rohanfragen und gesperrte Konzept-IDs werden nicht exportiert.</p>
+    <div class="row" style="margin-bottom:16px">
+      <select id="flt" style="width:auto"><option value="">Alle</option><option value="allowed">Erlaubt</option><option value="denied">Gesperrt</option></select>
+      <input type="text" id="tool" placeholder="Tool filtern" style="width:220px">
+      <span style="flex:1"></span>
+      <a class="btn secondary" style="text-decoration:none" href="${API}/api/log?${q("format=csv")}">CSV exportieren</a>
+      <a class="btn ghost" style="text-decoration:none" href="${API}/api/log?${q("format=json")}" target="_blank">JSON</a>
+    </div>
+    <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Zeit</th><th>Tool</th><th>Bundle</th><th>Inhalt</th><th>Ergebnis</th><th>Grund</th></tr></thead><tbody id="rows"></tbody></table></div>`;
+  const draw = () => { const f = $("#flt").value, t = $("#tool").value.toLowerCase();
+    $("#rows").innerHTML = rows.filter(r => (!f || r.decision === f) && (!t || (r.tool || "").toLowerCase().includes(t))).map(r => `
+      <tr class="${esc(r.decision)}"><td class="meta">${fmtTime(r.ts)}</td><td><code>${esc(r.tool)}</code></td><td>${esc(r.bundle || "")}</td>
+      <td><code>${esc(r.concept_id || "")}</code></td>
+      <td><span class="badge ${r.decision === "allowed" ? "ok" : "bad"}">${r.decision === "allowed" ? "erlaubt" : "gesperrt"}</span></td><td class="meta">${esc(r.reason || "")}</td></tr>`).join("")
+      || `<tr><td colspan="6" class="meta">Keine Einträge</td></tr>`; };
+  $("#flt").onchange = draw; $("#tool").oninput = draw; draw();
+}
+
+const VIEW_FN = { login: viewLogin, customer: viewCustomer, request: viewRequest, knowledge: viewKnowledge, generate: viewGenerate, result: viewResult, log: viewLog };
+go("login");
+</script>
+</body>
+</html>
