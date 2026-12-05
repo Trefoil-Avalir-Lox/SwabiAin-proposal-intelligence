@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from . import indexer, md, policy, state
 from . import search as fts
-from .config import Bundle, load_bundles
+from .config import Bundle, bundles_yaml, db_path, load_bundles
 from .db import connect
 from .log import log_access
 
@@ -29,7 +29,7 @@ _vis_cache: dict = {}
 
 
 def _metas(conn) -> dict[int, dict]:
-    v = indexer.index_version(conn)
+    v = (str(db_path()), indexer.index_version(conn), str(bundles_yaml()))
     if _meta_cache["v"] != v:
         reg = {b.id: b for b in load_bundles()}
         rows = {}
