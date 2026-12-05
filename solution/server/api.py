@@ -202,6 +202,11 @@ def post_request(body: RequestBody):
     return wf.upload_request(body.persona, body.name, body.content)
 
 
+@app.get("/api/recommend")
+def get_recommend(persona: str = Query(...), file: str = ""):
+    return wf.recommend_bundles(persona, file)
+
+
 @app.get("/api/requests")
 def get_requests(persona: str = Query(...)):
     return wf.list_requests(persona)

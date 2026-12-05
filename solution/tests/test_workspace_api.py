@@ -199,3 +199,46 @@ def test_search_endpoint(indexed, roles, refs):
     title = c.get("/api/concept", params={"persona": roles["own"], "ref": refs["portfolio"]}).json()["title"]
     r = c.get("/api/search", params={"persona": roles["own"], "q": title, "limit": 5}).json()
     assert refs["portfolio"] in [x["ref"] for x in r["results"]]
+
+
+# ---------------------------------------------------------------- prompt 3 additions
+
+
+def test_request_meta_title_deadline(ws_own, roles):
+    content = RFP.read_text(encoding="utf-8")
+    body = c.post("/api/request", json={"persona": roles["own"], "name": RFP.name, "content": content}).json()
+    assert body["title"] and body["title"] in content
+    assert body["deadline"] and body["deadline"] in content
+    assert any(body["deadline"] in f["value"] for f in body["facts"])
+    generic = workspace_files.request_meta(
+        "# Ausschreibung X\n\n| | |\n|---|---|\n| Abgabefrist | 31.01.2027, 12 Uhr |\n| Ort | Musterstadt |\n")
+    assert generic["title"] == "Ausschreibung X" and generic["deadline"] == "31.01.2027"
+    assert workspace_files.request_meta("Just text, no structure.")["deadline"] is None
+
+
+def test_recommend_bundles_for_request(ws_own, ws_tmp, roles):
+    content = RFP.read_text(encoding="utf-8")
+    _err(c.get("/api/recommend", params={"persona": roles["own"]}), 404, "not_found")
+    c.post("/api/request", json={"persona": roles["own"], "name": RFP.name, "content": content})
+    r = c.get("/api/recommend", params={"persona": roles["own"]}).json()
+    ids = {req["id"] for req in dec.parse_request(content)["requirements"]}
+    rec = [b for b in r["bundles"] if b["recommended"]]
+    assert r["customer_bundle_id"] in {b["bundle_id"] for b in rec}
+    assert all(b["reasons"] for b in rec) and len(rec) >= 4
+    assert all(set(b["covered_requirements"]) <= ids for b in r["bundles"])
+    # foreign persona: every example shown is something it may open
+    c.post("/api/workspace", json={"persona": roles["foreign"]})
+    c.post("/api/request", json={"persona": roles["foreign"], "name": RFP.name, "content": content})
+    other = c.get("/api/recommend", params={"persona": roles["foreign"]}).json()
+    for b in other["bundles"]:
+        for ex in b["examples"]:
+            assert c.get("/api/concept", params={"persona": roles["foreign"], "ref": ex["ref"]}).status_code == 200
+
+
+def test_bundle_contacts_per_persona(indexed, roles):
+    own = {b["id"]: b for b in c.get("/api/bundles", params={"persona": roles["own"]}).json()}
+    foreign = {b["id"]: b for b in c.get("/api/bundles", params={"persona": roles["foreign"]}).json()}
+    assert own[roles["bundle"]]["contacts"] and all(x["name"] for x in own[roles["bundle"]]["contacts"])
+    assert foreign[roles["bundle"]]["contacts"] == []  # team concept not visible to the other account team
+    portfolio = next(b for b in own.values() if b["group"] == "portfolio" and b["contacts"])
+    assert portfolio["owner_lead"].startswith(portfolio["contacts"][0]["name"])

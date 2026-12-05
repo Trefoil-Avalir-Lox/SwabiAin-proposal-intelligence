@@ -21,6 +21,8 @@ curl 'localhost:8000/api/bundles?persona=delphine'
 Also available: `GET /api/selection?persona=` (current selection),
 `GET /api/preferences?persona=` and `PUT /api/preferences` with `{persona, language}`
 (UI language switch; languages in `config/preferences.yaml`, default `de`).
+Bundle cards also carry `contacts: [{name, role, responsibility}]` from the bundle's team concept
+(only if the persona may see it).
 
 Workspace endpoints for the UI (persona's own workspace only, flat files in `input/` and
 `output/`, no `..`, absolute paths or symlinks; errors as `{error, detail}`):
@@ -28,8 +30,9 @@ Workspace endpoints for the UI (persona's own workspace only, flat files in `inp
 | Method | Path | Purpose |
 |---|---|---|
 | GET / POST | `/api/workspace` | info `{path, exists, command}` / create it (same as `cli make-workspace`) |
-| POST | `/api/request` `{persona, name, content}` | upload the request into `input/`; returns `customer_bundle_id` (or warning `customer_not_recognized`) and a `preview` parsed from the request (requirements, lots, criteria, deliverables). Errors: `unsupported_file`, `empty_file`, `path_not_allowed` |
+| POST | `/api/request` `{persona, name, content}` | upload the request into `input/`; returns `customer_bundle_id` (or warning `customer_not_recognized`), `title`, `subtitle`, `deadline`, `facts` (header table) and a `preview` parsed from the request (requirements, lots, criteria, deliverables). Errors: `unsupported_file`, `empty_file`, `path_not_allowed` |
 | GET | `/api/requests`, `/api/request?file=` | list / read uploaded requests |
+| GET | `/api/recommend?file=` | bundles for the request: `covered_requirements` per bundle, `recommended` (covers ≥ 2 requirements or is the customer's account), example hits |
 | GET / PUT | `/api/outputs`, `/api/output?file=` / `/api/output` `{persona, file, content}` | list, read and save A/B/C and the step files |
 | POST | `/api/check` `{persona, file, audience, decomposition?}` | `check_output` for the UI (same result as the MCP tool) |
 | GET | `/api/run?check=true` | progress from the step files in `config/run_steps.yaml`, plus the check result per final document |

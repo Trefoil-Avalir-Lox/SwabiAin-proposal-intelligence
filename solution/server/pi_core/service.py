@@ -385,26 +385,34 @@ def get_bundle_index(persona_id: str | None, bundle: str, folder: str = "") -> d
     return {"bundle": b, "folder": folder, "index": "\n".join(lines).strip()}
 
 
+def _team_contacts(text: str) -> list[dict]:
+    """People listed in a team concept: table rows `| Name | Role | Responsibility |` or bullets
+    `- **Name** – Role`. Text after redaction, so hidden links are already gone."""
+    out = []
+    for line in text.splitlines():
+        cells = [md.plain_text(c) for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if len(cells) >= 2 and cells[0] and not re.fullmatch(r":?-{2,}:?", cells[0]) and cells[0].lower() != "name":
+            out.append({"name": cells[0], "role": cells[1], "responsibility": cells[2] if len(cells) > 2 else ""})
+            continue
+        m = re.match(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*[–—-]\s*(.+)$", line)
+        if m:
+            out.append({"name": md.plain_text(m.group(1)), "role": md.plain_text(m.group(2)), "responsibility": ""})
+    return [c for c in out if c["name"]]
+
+
 def _owner_team(ctx: Ctx, b: Bundle, usable: set[int]) -> dict:
     if b.owner_team:
-        return {"owner_team": b.owner_team, "owner_lead": None}
+        return {"owner_team": b.owner_team, "owner_lead": None, "contacts": []}
     rows = ctx.conn.execute(
         "SELECT cid, id, title, body FROM concepts WHERE bundle=? AND type IN ('Team Directory','Account Team') "
         "ORDER BY id", (b.id,)).fetchall()
     for r in rows:
         if r["cid"] not in usable:
             continue
-        text = _redacted(ctx, b.id, r["id"])["body"]
-        lead = None
-        m = re.search(r"^\|(?!\s*-)(?!\s*Name\s*\|)\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|", text, re.M)
-        if m:
-            lead = f"{md.plain_text(m.group(1))} ({md.plain_text(m.group(2))})"
-        else:
-            m = re.search(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*[–—-]\s*(.+)$", text, re.M)
-            if m:
-                lead = f"{md.plain_text(m.group(1))} ({md.plain_text(m.group(2))})"
-        return {"owner_team": r["title"], "owner_lead": lead}
-    return {"owner_team": None, "owner_lead": None}
+        contacts = _team_contacts(_redacted(ctx, b.id, r["id"])["body"])
+        lead = f"{contacts[0]['name']} ({contacts[0]['role']})" if contacts else None
+        return {"owner_team": r["title"], "owner_lead": lead, "owner_ref": _ref(b.id, r["id"]), "contacts": contacts}
+    return {"owner_team": None, "owner_lead": None, "contacts": []}
 
 
 def _bundle_card(ctx: Ctx, b: Bundle, visible: set[int]) -> dict:

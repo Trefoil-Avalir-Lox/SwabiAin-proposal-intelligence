@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from . import decomposition as dec
+from . import md
 from . import output_check as oc
 from . import policy
 from . import workspace as ws
@@ -123,12 +124,37 @@ def detect_customer(text: str) -> str | None:
     return best[0][0]
 
 
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4}|\d{1,2}\s+[A-Za-zäÄ]+\.?\s+\d{4}")
+_DEADLINE_RE = re.compile(r"due|deadline|submission|submit|frist|abgabe|einreich", re.I)
+
+
+def request_meta(text: str) -> dict:
+    """Title, subtitle, key facts and deadline read from the request's own structure:
+    first headings, and two-column `| label | value |` rows (e.g. a header table)."""
+    _, body = md.parse_frontmatter(text)
+    heads = re.findall(r"^#{1,3}\s+(.+?)\s*$", body, re.M)
+    facts, in_table = [], False
+    for line in body.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if in_table and not cells and facts:
+            break  # only the first two-column table (the request's header block)
+        in_table = bool(cells) and len(cells) == 2
+        if len(cells) == 2 and all(cells) and not re.fullmatch(r":?-{2,}:?", cells[0]):
+            label, value = (re.sub(r"[*_`]", "", c).strip() for c in cells)
+            if not re.match(r"^[A-Z]{1,4}-?\d", label):  # requirement rows have their own table
+                facts.append({"label": label, "value": value})
+    deadline = next((m.group(0) for f in facts if _DEADLINE_RE.search(f["label"])
+                     for m in [_DATE_RE.search(f["value"])] if m), None)
+    return {"title": heads[0] if heads else None, "subtitle": heads[1] if len(heads) > 1 else None,
+            "deadline": deadline, "facts": facts}
+
+
 def _request_view(path: Path) -> dict:
     raw = path.read_text(encoding="utf-8", errors="replace")
     text = oc.visible_text(raw, path.suffix.lower() in (".html", ".htm"))
     customer = detect_customer(text)
-    out = {**_file_info(path, "input"), "customer_bundle_id": customer, "preview": dec.parse_request(text),
-           "warnings": []}
+    out = {**_file_info(path, "input"), "customer_bundle_id": customer, **request_meta(text),
+           "preview": dec.parse_request(text), "warnings": []}
     if customer is None:
         out["warnings"].append({"type": "customer_not_recognized",
                                 "detail": "No registered account bundle is named in the request."})
@@ -155,6 +181,64 @@ def list_requests(persona_id: str) -> list[dict]:
 def read_request(persona_id: str, file: str) -> dict:
     path = _resolve(_persona(persona_id), "input", file)
     return {**_request_view(path), "content": path.read_text(encoding="utf-8", errors="replace")}
+
+
+def _latest_request(persona_id: str, file: str) -> Path:
+    if file:
+        return _resolve(_persona(persona_id), "input", file)
+    files = list_requests(persona_id)
+    if not files:
+        raise WorkspaceError("not_found", "No request in input/ yet (POST /api/request).", 404)
+    root = _folder(_persona(persona_id), "input")
+    return root / max(files, key=lambda f: f["mtime"])["file"].split("/", 1)[1]
+
+
+def recommend_bundles(persona_id: str, file: str = "", top: int = 3, relative: float = 0.5,
+                      min_covered: int = 2) -> dict:
+    """Bundles for a request: per requirement, a bundle among the `top` of suggest_bundles(requirement
+    title + target) covers it if its score is at least `relative` × the best score for that
+    requirement. Recommended = covers at least `min_covered` requirements, or is the customer's
+    account bundle. Coverage is returned for every bundle. Only visible content counts."""
+    from . import service
+
+    path = _latest_request(persona_id, file)
+    text = oc.visible_text(path.read_text(encoding="utf-8", errors="replace"), path.suffix.lower() in (".html", ".htm"))
+    preview, meta = dec.parse_request(text), request_meta(text)
+    customer = detect_customer(text)
+    cards: dict[str, dict] = {}
+
+    def card(bid: str) -> dict:
+        return cards.setdefault(bid, {"bundle_id": bid, "recommended": False, "score": 0.0, "hits": 0,
+                                      "covered_requirements": [], "examples": [], "reasons": []})
+
+    overall = service.suggest_bundles(persona_id, " ".join(filter(None, [meta["title"], meta["subtitle"]]))
+                                      or text[:400])
+    for g in overall:
+        c = card(g["bundle_id"])
+        c.update(score=g["score"], hits=g["hits"], selected=g["selected"])
+        c["examples"] = [{"ref": t["ref"], "title": t["title"]} for t in g["top"]]
+    for req in preview["requirements"]:
+        groups = service.suggest_bundles(persona_id, f"{req['title']} {req['target']}")[:top]
+        best = groups[0]["score"] if groups else 0
+        for g in groups:
+            if g["score"] < relative * best:
+                continue
+            c = card(g["bundle_id"])
+            c["covered_requirements"].append(req["id"])
+            c.setdefault("selected", g["selected"])
+    if customer:
+        visible = {b["id"] for b in service.list_bundles(persona_id) if b["size_visible"]}
+        if customer in visible:
+            card(customer)["reasons"].append("customer_account")
+    for c in cards.values():
+        if len(c["covered_requirements"]) >= min_covered:
+            c["reasons"].append("covers_requirements")
+        c["recommended"] = bool(c["reasons"])
+        c.setdefault("selected", False)
+    out = sorted(cards.values(), key=lambda c: (not c["recommended"], -len(c["covered_requirements"]), -c["score"]))
+    log_access(persona_id, "ui:recommend_bundles", query=path.name,
+               bundle=",".join(c["bundle_id"] for c in out if c["recommended"]) or None)
+    return {"request": f"input/{path.name}", "customer_bundle_id": customer, "bundles": out}
 
 
 # ---------------------------------------------------------------- outputs (output/)
